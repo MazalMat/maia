@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MAIA">
+<meta name="theme-color" content="#2A1745">
+<link rel="apple-touch-icon" href="MAIA_logo.png">
+<link rel="icon" type="image/png" href="MAIA_logo.png">
+<title>MAIA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#F7F1FB;color:#24123D;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+button,input,select{font-family:inherit;font-size:16px}
+.h{font-family:'Bricolage Grotesque',sans-serif;font-weight:800}
+.screen{display:none;min-height:100vh;padding-bottom:110px}
+.screen.on{display:block}
+.dark{background:#2A1745;color:#fff}
+.hero{background:#2A1745;color:#fff;padding:22px 20px 20px;border-radius:0 0 32px 32px}
+.pad{padding:16px 18px 0}
+.card{background:#fff;border-radius:24px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{color:#6B5B80;font-size:13px}
+.btn{height:48px;border:none;border-radius:16px;padding:0 18px;font-weight:800;cursor:pointer}
+.btn.gold{background:#F6B93B;color:#3D2600}
+.btn.plum{background:#2A1745;color:#F6B93B}
+.btn.ghost{background:#F0E8F7;color:#4B2F8F}
+.btn.full{width:100%}
+.chip{display:inline-block;background:#F7F1FB;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;margin:0 6px 6px 0}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#fff;border-radius:24px;padding:12px;box-shadow:0 10px 30px rgba(42,23,69,.12)}
+.tile{border:none;border-radius:16px;height:72px;font-weight:800;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.tile b{font-size:22px}
+.bar{height:9px;background:#F0E8F7;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:9px;border-radius:5px}
+.op{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #F0E8F7;font-size:14px;gap:8px}
+.op:last-child{border-bottom:none}
+.dot{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:8px}
+.del{background:none;border:none;color:#B9A9CC;font-size:18px;cursor:pointer;padding:0 4px}
+nav.bottom{position:fixed;left:12px;right:12px;bottom:14px;background:#2A1745;border-radius:24px;display:grid;grid-template-columns:repeat(5,1fr);padding:12px 4px;z-index:20;padding-bottom:calc(12px + env(safe-area-inset-bottom)/2)}
+nav.bottom button{background:none;border:none;color:#BFAED8;font-weight:700;font-size:11.5px;cursor:pointer}
+nav.bottom button.on{color:#F6B93B}
+.guide{display:flex;align-items:flex-end;gap:8px}
+.guide svg{width:66px;height:66px;flex-shrink:0}
+.bubble{flex:1;background:#fff;color:#24123D;border-radius:20px 20px 20px 6px;padding:10px 14px;box-shadow:0 6px 18px rgba(42,23,69,.10);margin-bottom:8px;font-size:13.5px;line-height:1.4}
+.bubble b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(20,10,35,.55);display:none;align-items:flex-end;z-index:50}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;border-radius:28px 28px 0 0;padding:20px 18px 30px;max-height:90vh;overflow:auto}
+label{display:block;font-size:13px;font-weight:700;color:#6B5B80;margin:12px 0 5px}
+input,select{width:100%;height:48px;border:2px solid #E7DDF6;border-radius:14px;padding:0 12px;background:#FBF8FE;color:#24123D}
+.pin{letter-spacing:12px;text-align:center;font-size:24px}
+.big{font-size:38px;letter-spacing:-1px}
+.kpi{border-radius:22px;padding:14px}
+.kpi div:last-child{font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800}
+.err{color:#A3281A;font-weight:700;font-size:14px;min-height:20px;margin-top:8px}
+.toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top));white-space:nowrap;transform:translateX(-50%);background:#2A1745;color:#F6B93B;padding:10px 16px;border-radius:14px;font-weight:800;z-index:60;display:none}
+.prof{border:none;border-radius:26px;padding:16px;text-align:left;cursor:pointer;color:#24123D}
+.prof .av{width:52px;height:52px;border-radius:26px;background:#2A1745;font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.loading{position:fixed;inset:0;background:rgba(247,241,251,.7);display:none;align-items:center;justify-content:center;z-index:70;font-weight:800;color:#2A1745}
+.hero{padding-top:calc(22px + env(safe-area-inset-top))!important}
+#s-ouverture{padding-top:calc(70px + env(safe-area-inset-top))!important}
+#s-profils{padding-top:calc(40px + env(safe-area-inset-top))!important}
+#s-bilan{background:linear-gradient(#2A1745 env(safe-area-inset-top),#F7F1FB env(safe-area-inset-top))}
+#s-bilan>.pad{padding-top:calc(22px + env(safe-area-inset-top))!important}
+.modal .sheet{padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+html,body{overscroll-behavior:none}
+.topstrip{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#2A1745;z-index:40}
+button:disabled{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="topstrip"></div>
+<div class="loading" id="loading">Un instant…</div>
+<div class="toast" id="toast"></div>
+
+<!-- OUVERTURE -->
+<section class="screen on dark" id="s-ouverture" style="padding:70px 24px 40px;text-align:center">
+  <svg viewBox="0 0 100 100" width="86" height="86" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#3E2563"/><path d="M50 14 L57 40 L84 34 L62 52 L76 78 L50 64 L24 78 L38 52 L16 34 L43 40 Z" fill="#F6B93B"/><circle cx="50" cy="50" r="7" fill="#2A1745"/></svg>
+  <div class="h" style="font-size:62px;letter-spacing:10px;color:#F6B93B;margin-top:14px">MAIA</div>
+  <div style="color:#D9CCF0;margin-top:6px">Mon argent · mon corps · mes langues · moi</div>
+  <div style="display:flex;justify-content:center;gap:6px;margin-top:40px" id="duo"></div>
+  <div class="bubble" style="max-width:290px;margin:10px auto 0;text-align:center;border-radius:20px"><b style="color:#6B47C9">Amara Suzanne &amp; Orion</b>Coucou ! On est là pour t'accompagner, chaque jour.</div>
+  <button class="btn gold full" style="margin-top:50px;height:56px;font-size:18px" onclick="goProfils()">Commencer</button>
+  <div style="margin-top:14px;font-size:12px;color:#BFAED8">Conçu par MATOMBI Mazal</div>
+</section>
+
+<!-- PROFILS -->
+<section class="screen dark" id="s-profils" style="padding:40px 22px">
+  <div style="text-align:center"><div class="h" style="font-size:40px;letter-spacing:6px;color:#F6B93B">MAIA</div></div>
+  <div id="g-profils" style="margin-top:14px"></div>
+  <div class="h" style="font-size:24px;margin:16px 0 12px">Qui utilise MAIA ?</div>
+  <div id="profList" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+  <button class="btn full" id="addProfBtn" style="margin-top:12px;height:60px;background:transparent;border:2px dashed #9E7FE0;color:#D9CCF0;border-radius:26px" onclick="openNewProfile()">+ Ajouter quelqu'un</button>
+</section>
+
+<!-- ACCUEIL -->
+<section class="screen" id="s-accueil">
+  <div class="hero">
+    <div class="row"><div><div style="font-size:13px;color:#D9CCF0" id="todayTxt"></div><div class="h" style="font-size:30px" id="helloTxt">Bonjour</div></div>
+    <button class="btn" style="background:#3E2563;color:#D9CCF0;height:40px;font-size:13px" onclick="logout()">Changer</button></div>
+    <div id="g-accueil" style="margin-top:12px"></div>
+  </div>
+  <div class="pad">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-bottom:14px">
+      <button class="tile" style="background:#F6B93B;color:#3D2600" onclick="go('argent')"><b class="h" id="acc-arg">—</b>Argent</button>
+      <button class="tile" style="background:#23C4A0;color:#06352A" onclick="go('corps')"><b class="h" id="acc-corps">—</b>Corps</button>
+      <button class="tile" style="background:#FF7A6B;color:#4A0E06" onclick="go('langues')"><b class="h" id="acc-lang">—</b>Langues</button>
+      <button class="tile" style="background:#B9A4FF;color:#24123D" onclick="go('moi')"><b class="h" id="acc-moi">—</b>Moi</button>
+    </div>
+    <div class="card"><div class="h" style="font-size:18px;margin-bottom:8px">Mon mois en bref</div><div id="acc-resume"></div></div>
+    <div class="card"><div class="row"><div class="h" style="font-size:18px">Mes rappels du jour</div><button class="btn ghost" style="height:36px;font-size:13px" onclick="openRappel()">+ Rappel</button></div><div id="acc-rappels" style="margin-top:6px"></div></div>
+    <div class="card" style="background:#FFF1D1"><div style="font-size:11px;font-weight:800;color:#7A4B00;letter-spacing:1px">MON INTENTION DU JOUR</div><div class="h" style="font-size:19px;margin-top:4px" id="acc-intention"></div></div>
+  </div>
+</section>
+
+<!-- ARGENT -->
+<section class="screen" id="s-argent">
+  <div class="hero" style="padding-bottom:64px">
+    <div class="row"><div style="font-size:13px;color:#D9CCF0" id="argLabel">Il me reste en tout</div>
+    <button class="btn" style="background:#3E2563;color:#F6B93B;height:36px;font-size:13px" onclick="go('bilan')">Bilan du mois →</button></div>
+    <div style="display:flex;background:#3E2563;border-radius:16px;padding:3px;margin-top:8px" id="argViews"></div>
+    <div class="h big" id="argSolde" style="margin-top:6px">0</div>
+    <div style="font-size:12px;color:#D9CCF0;margin-top:6px">En <span id="argMonthTxt"></span> :</div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:13px;font-weight:700;margin-top:4px">
+      <span style="color:#5EE6C0" id="argIn"></span><span style="color:#FF9A8B" id="argOut"></span><span style="color:#F6B93B" id="argSave"></span>
+    </div>
+    <div id="g-argent" style="margin-top:12px"></div>
+  </div>
+  <div class="pad" style="margin-top:-50px">
+    <div class="tiles" style="margin-bottom:14px">
+      <button class="tile" style="background:#DDF8EF;color:#0F6B53" onclick="openOp('entree')"><b>+</b>Entrée</button>
+      <button class="tile" style="background:#FFE6E2;color:#A3281A" onclick="openOp('sortie')"><b>−</b>Sortie</button>
+      <button class="tile" style="background:#FFF1D1;color:#7A4B00" onclick="openOp('epargne')"><b>→</b>Épargne</button>
+      <button class="tile" style="background:#ECE4FF;color:#4B2F8F" onclick="openOp('imprevu')"><b>!</b>Imprévu</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="background:#2A1745;color:#fff;padding:14px 16px">
+        <div class="row"><div style="display:flex;align-items:center;gap:4px;font-size:12px;color:#D9CCF0"><button class="del" style="color:#B9A4FF;font-size:20px" onclick="pmShift(-1)" aria-label="Mois précédent">‹</button><span id="pmMois"></span><button class="del" style="color:#B9A4FF;font-size:20px" onclick="pmShift(1)" aria-label="Mois suivant">›</button></div><button class="btn" style="background:#3E2563;color:#F6B93B;height:34px;font-size:12px" onclick="openPourMoi()">Régler</button></div>
+        <div class="row"><div class="h" style="font-size:22px">Pour moi</div><div class="h" style="font-size:24px;color:#F6B93B" id="pmDispo"></div></div>
+        <div style="font-size:12px;color:#D9CCF0" id="pmSub"></div>
+      </div>
+      <div style="padding:12px 16px" id="pmBody"></div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="h" style="font-size:18px">Mon argent prévu</div><button class="btn ghost" style="height:36px;font-size:13px" onclick="openBudget()">Régler</button></div>
+      <div id="budTotal" style="margin-top:6px"></div>
+      <div class="muted" style="margin:8px 0 4px;font-weight:700">Ce qui compose mon budget</div>
+      <div id="budgetList"></div>
+      <div id="gardeBox"></div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="h" style="font-size:18px">Mon épargne grandit</div><b style="color:#0F6B53" id="epTotal"></b></div>
+      <div id="epChart" style="display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:10px"></div>
+      <div id="epComptes" style="margin-top:12px"></div>
+      <button class="btn ghost full" style="margin-top:6px;height:42px" onclick="openCompte()">+ Ajouter un compte d'épargne</button>
+    </div>
+    <div class="card">
+      <div class="row"><div class="h" style="font-size:18px">Mes abonnements</div><b id="aboTotal" style="font-size:14px"></b></div>
+      <div id="aboList" style="margin-top:6px"></div>
+      <button class="btn ghost full" style="margin-top:8px;height:42px" onclick="openAbo()">+ Ajouter un abonnement</button>
+    </div>
+    <div class="card">
+      <div class="h" style="font-size:18px;margin-bottom:4px">Ce que j'ai noté ce mois-ci</div>
+      <div id="opFilter" style="display:flex;gap:6px;margin:6px 0"></div>
+      <div id="opList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- BILAN -->
+<section class="screen" id="s-bilan">
+  <div class="pad" style="padding-top:22px">
+    <div class="row">
+      <button class="btn ghost" style="height:40px" onclick="go('argent')">← Porte-monnaie</button>
+      <div class="row" style="gap:4px;font-weight:800"><button class="del" style="color:#9E7FE0;font-size:24px" onclick="shiftMonth(-1)">‹</button><span id="bilMonthTxt"></span><button class="del" style="color:#9E7FE0;font-size:24px" onclick="shiftMonth(1)">›</button></div>
+    </div>
+    <div class="h" style="font-size:28px;margin:12px 0">Mon bilan du mois</div>
+    <div id="g-bilan" style="margin-bottom:12px"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="kpi" style="background:#23C4A0;color:#06352A"><div style="font-size:12px;font-weight:700">Entrées</div><div id="bIn"></div></div>
+      <div class="kpi" style="background:#FF7A6B;color:#4A0E06"><div style="font-size:12px;font-weight:700">Sorties</div><div id="bOut"></div></div>
+      <div class="kpi" style="background:#F6B93B;color:#3D2600"><div style="font-size:12px;font-weight:700">Mis de côté</div><div id="bSave"></div></div>
+      <div class="kpi" style="background:#B9A4FF;color:#24123D"><div style="font-size:12px;font-weight:700">Imprévus</div><div id="bImp"></div></div>
+    </div>
+    <div class="card"><div class="h" style="font-size:17px;margin-bottom:10px">Où est parti mon argent</div>
+      <div style="display:flex;gap:14px;align-items:center"><div id="donut" style="width:110px;height:110px;border-radius:55px;flex-shrink:0"></div><div id="donutLeg" style="font-size:13px;flex:1"></div></div></div>
+    <div class="card" style="background:#2A1745;color:#fff">
+      <div style="font-size:13px;color:#D9CCF0;font-weight:600">En moyenne, sur mes 6 derniers mois</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+        <div><div style="font-size:12px;color:#FF9A8B;font-weight:700">Je dépense</div><div class="h" style="font-size:24px" id="avgOut"></div><div style="font-size:11px;color:#BFAED8">par mois</div></div>
+        <div><div style="font-size:12px;color:#F6B93B;font-weight:700">Je mets de côté</div><div class="h" style="font-size:24px" id="avgSave"></div><div style="font-size:11px;color:#BFAED8">par mois</div></div>
+      </div>
+      <div id="avgChart" style="display:flex;align-items:flex-end;gap:10px;height:70px;margin-top:12px"></div>
+      <div style="font-size:12px;color:#D9CCF0;margin-top:6px">corail = dépensé · or = mis de côté</div>
+    </div>
+    <div class="card"><div class="h" style="font-size:17px;margin-bottom:4px">Ce que j'ai noté ce mois-là</div><div class="muted">Touche × pour supprimer une ligne.</div><div id="bilOps"></div></div>
+  </div>
+</section>
+
+<!-- CORPS -->
+<section class="screen" id="s-corps">
+  <div class="hero">
+    <div class="row"><div class="h" style="font-size:28px">Corps &amp; sport</div><button class="btn" style="background:#3E2563;color:#F6B93B;height:36px;font-size:13px" onclick="openObjCorps()">Mes objectifs</button></div>
+    <div id="g-corps" style="margin-top:10px"></div>
+    <div class="row" style="align-items:flex-end;margin-top:6px">
+      <div><div style="font-size:12px;color:#D9CCF0">Poids actuel</div><div class="h" style="font-size:28px" id="cPoids">—</div></div>
+      <div id="cPoidsChart" style="flex:1;height:46px;margin:0 10px"></div>
+      <div style="text-align:right"><div style="font-size:12px;color:#5EE6C0">Objectif</div><div class="h" style="font-size:22px;color:#5EE6C0" id="cObj">—</div></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="background:#3E2563;color:#fff;height:38px;font-size:13px" onclick="openPoids()">+ Noter mon poids</button><button class="btn" style="background:transparent;color:#D9CCF0;height:38px;font-size:13px;border:1px solid #3E2563" onclick="openPoidsHist()">Historique ✎</button></div>
+  </div>
+  <div class="pad">
+    <div class="card">
+      <div class="row"><div class="h" style="font-size:18px">Mes séances</div><b style="color:#0F6B53" id="cSeancesTxt"></b></div>
+      <div id="cWeek" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:11px;font-weight:800;color:#6B5B80;margin-top:10px"></div>
+      <button class="btn plum full" style="margin-top:12px;height:44px" onclick="openSeance()">+ Noter une séance</button>
+    </div>
+    <div class="card" style="background:#2A1745;color:#fff">
+      <div style="font-size:11px;font-weight:800;color:#F6B93B;letter-spacing:1px">DISTANCE PARCOURUE</div>
+      <div class="h" style="font-size:26px" id="cKm"></div>
+      <div class="bar" style="background:#3E2563;margin-top:6px"><i id="cKmBar" style="background:#23C4A0"></i></div>
+      <div style="font-size:12px;color:#D9CCF0;margin-top:5px" id="cKmSub"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><div style="background:#3E2563;border-radius:14px;padding:8px 10px"><div style="font-size:11px;color:#D9CCF0">Calories dépensées (semaine)</div><div class="h" style="font-size:18px;color:#FF9A8B" id="cKcal"></div></div><div style="background:#3E2563;border-radius:14px;padding:8px 10px"><div style="font-size:11px;color:#D9CCF0">Pas estimés (semaine)</div><div class="h" style="font-size:18px;color:#5EE6C0" id="cPas"></div></div></div>
+      <div style="font-size:11px;color:#BFAED8;margin-top:6px">Estimations selon ton poids, ta taille, le sport et la durée.</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="kpi" style="background:#23C4A0;color:#06352A"><div style="font-size:11px;font-weight:800;letter-spacing:1px">JE FAVORISE</div><div id="cFav" style="font-size:14px;font-weight:700;line-height:1.7;margin-top:4px;font-family:inherit"></div></div>
+      <div class="kpi" style="background:#FF7A6B;color:#4A0E06"><div style="font-size:11px;font-weight:800;letter-spacing:1px">JE LIMITE</div><div id="cLim" style="font-size:14px;font-weight:700;line-height:1.7;margin-top:4px;font-family:inherit"></div></div>
+    </div>
+    <button class="btn ghost full" style="height:40px;margin:-4px 0 12px" onclick="openAliments()">Modifier mes listes</button>
+    <div class="card">
+      <div class="row"><div class="h" style="font-size:18px">Eau aujourd'hui</div><b style="color:#2563A8" id="cEauTxt"></b></div>
+      <div id="cEau" style="display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px"></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" style="height:40px" onclick="eau(-1)">− 1 verre</button><button class="btn" style="height:40px;background:#4A8BD6;color:#fff" onclick="eau(1)">+ 1 verre</button></div>
+      <div id="cEauConseil" style="margin-top:10px;background:#EAF2FC;border-radius:14px;padding:10px 12px;font-size:13px;color:#1F4E86"></div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="h" style="font-size:18px">Mes repas d'aujourd'hui</div><button class="btn ghost" style="height:36px;font-size:13px" onclick="openRepas()">+ Repas</button></div>
+      <div id="cRepas" style="margin-top:6px"></div>
+    </div>
+    <div class="card"><div class="h" style="font-size:17px;margin-bottom:4px">Dernières séances</div><div id="cList"></div></div>
+  </div>
+</section>
+
+<!-- LANGUES -->
+<section class="screen" id="s-langues">
+  <div class="hero">
+    <div class="row">
+      <div style="display:flex;background:#3E2563;border-radius:22px;padding:4px">
+        <button class="btn" id="lgEn" style="height:36px;padding:0 14px;border-radius:18px" onclick="setLangue('en')">Anglais</button>
+        <button class="btn" id="lgEs" style="height:36px;padding:0 14px;border-radius:18px" onclick="setLangue('es')">Espagnol</button>
+      </div>
+      <div style="display:flex;gap:6px;font-size:12px;font-weight:800"><span style="background:#23C4A0;color:#06352A;border-radius:12px;padding:6px 9px" id="lgOui"></span><span style="background:#3E2563;color:#F6B93B;border-radius:12px;padding:6px 9px" id="lgSerie"></span></div>
+    </div>
+    <div style="font-size:12px;color:#D9CCF0;font-weight:700;margin-top:12px" id="lgNiveau"></div>
+    <div class="h" style="font-size:22px">Les bases de tous les jours</div>
+    <div class="bar" style="background:#3E2563;margin-top:8px"><i id="lgBar" style="background:#F6B93B"></i></div>
+    <div style="font-size:12px;color:#D9CCF0;margin-top:4px" id="lgSub"></div>
+    <div id="g-langues" style="margin-top:10px"></div>
+  </div>
+  <div class="pad">
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn ghost" style="flex:1;height:42px;font-size:13px" onclick="go('lecture')">Textes &amp; livres</button>
+      <button class="btn ghost" style="flex:1;height:42px;font-size:13px" onclick="openMesMots()">Mes mots</button>
+    </div>
+    <div id="lgPath" style="display:flex;flex-direction:column;gap:6px;padding-bottom:6px"></div>
+    <div id="lgLevels"></div>
+  </div>
+</section>
+
+<!-- LECON + EXERCICES -->
+<section class="screen" id="s-lecon">
+  <div class="pad" style="padding-top:22px" id="leconBox"></div>
+</section>
+
+<!-- LECTURE -->
+<section class="screen" id="s-lecture">
+  <div class="pad" style="padding-top:22px">
+    <div class="row"><button class="btn ghost" style="height:40px" onclick="go('langues')">← Langues</button><span class="muted">Touche un mot → français</span></div>
+    <div id="lecList" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- MOI -->
+<section class="screen" id="s-moi">
+  <div class="hero">
+    <div class="h" style="font-size:28px">Moi</div>
+    <div id="g-moi" style="margin-top:10px"></div>
+    <div id="moiHumeur" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px"></div>
+  </div>
+  <div class="pad">
+    <div class="card">
+      <label for="fierte" style="margin-top:0">Une chose dont je suis fière aujourd'hui</label>
+      <input id="fierte" placeholder="ex. j'ai marché 30 minutes">
+      <button class="btn plum full" style="margin-top:10px;height:44px" onclick="saveFierte()">Enregistrer</button>
+      <div id="fierteList" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="h" style="font-size:18px">Mes grands projets</div><button class="btn ghost" style="height:36px;font-size:13px" onclick="openProjet()">+ Projet</button></div>
+      <div id="projList" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="row"><div class="h" style="font-size:18px">Mes habitudes</div><button class="btn ghost" style="height:36px;font-size:13px" onclick="cocheEtude()">J'ai étudié aujourd'hui</button></div>
+      <div id="habGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-top:10px"></div>
+      <div class="muted" style="margin-top:8px">Épargne = mois d'affilée · les autres = jours d'affilée</div>
+    </div>
+    <div class="card" style="background:#FFF1D1"><div style="font-size:11px;font-weight:800;color:#7A4B00;letter-spacing:1px">DÉFI DE LA SEMAINE</div><div class="h" style="font-size:18px;margin-top:4px" id="defiTxt"></div></div>
+  </div>
+</section>
+
+<nav class="bottom" id="nav" style="display:none">
+  <button data-s="accueil" onclick="go('accueil')">Accueil</button>
+  <button data-s="argent" onclick="go('argent')">Argent</button>
+  <button data-s="corps" onclick="go('corps')">Corps</button>
+  <button data-s="langues" onclick="go('langues')">Langues</button>
+  <button data-s="moi" onclick="go('moi')">Moi</button>
+</nav>
+
+<!-- MODALE -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+
+<script>
+var S = { auth: null, data: null, profiles: [], month: ym(new Date()) };
+var CAT = {
+  entree: ['Salaire', 'Bonus', '13e mois', 'Tontine reçue', 'Remboursement', 'Autre entrée'],
+  sortie: ['Pour moi', 'Alimentation', 'Transport', 'Famille', 'Enfants', 'Logement', 'Santé', 'Loisirs', 'Abonnements', 'Vêtements', 'Beauté', 'Autre'],
+  imprevu: ['Réparation', 'Santé', 'Famille', 'Urgence', 'Autre imprévu']
+};
+var COL = ['#2A1745', '#FF7A6B', '#23C4A0', '#F6B93B', '#9E7FE0', '#4A8BD6', '#E0609A', '#8FB339', '#C98E1A', '#5E5873', '#B9A4FF'];
+var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+function localDate() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function ym(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+function monthName(m) { var p = m.split('-'); return MOIS[Number(p[1]) - 1] + ' ' + p[0]; }
+function fcfa(n) { n = Math.round(Number(n) || 0); var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return (n < 0 ? '− ' : '') + s; }
+function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function $(id) { return document.getElementById(id); }
+function toast(t) { var e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(function () { e.style.display = 'none'; }, 2200); }
+function busy(on) { $('loading').style.display = on ? 'flex' : 'none'; }
+
+var API = 'https://script.google.com/macros/s/AKfycbz4SC3JyNe_4WcOYHJUVHG-SNuK3to8qq1arlkDRZggirWB2Cz1L67thPGVlx89hLwb/exec';
+function call(action, data, ok, fail) {
+  busy(true);
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, data: data || {} }) })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      busy(false);
+      if (res && res.ok) { ok && ok(res.result); }
+      else { var m = (res && res.error) || 'Erreur inconnue'; if (fail) fail(m); else alert(m); }
+    })
+    .catch(function () { busy(false); var m = 'Pas de connexion internet. Vérifie ton réseau et réessaie.'; if (fail) fail(m); else alert(m); });
+}
+
+/* ---------- Guides : Amara Suzanne & Orion ---------- */
+function puff(cx, cy) {
+  var s = '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="#1E1210"/>';
+  for (var k = 0; k < 10; k++) { var a = 2 * Math.PI * k / 10; s += '<circle cx="' + (cx + 9 * Math.cos(a)).toFixed(1) + '" cy="' + (cy + 9 * Math.sin(a)).toFixed(1) + '" r="3.4" fill="#1E1210"/>'; }
+  return s;
+}
+function svgAmara(size) {
+  var hl = ''; for (var t = 1; t < 8; t++) { var a = Math.PI * t / 8; hl += '<circle cx="' + (40 + 18 * Math.cos(a)).toFixed(1) + '" cy="' + (37 - 17 * Math.sin(a)).toFixed(1) + '" r="3.6" fill="#1E1210"/>'; }
+  return '<svg viewBox="0 0 80 80" style="width:' + size + 'px;height:' + size + 'px" role="img" aria-label="Amara Suzanne"><circle cx="40" cy="40" r="38" fill="#FFE3A3"/>' + puff(17, 20) + puff(63, 20) +
+    '<rect x="21" y="25" width="8" height="5" rx="2.5" fill="#FF7A6B" transform="rotate(-35 25 27.5)"/><rect x="51" y="25" width="8" height="5" rx="2.5" fill="#FF7A6B" transform="rotate(35 55 27.5)"/>' +
+    '<path d="M16 80 C18 62 62 62 64 80 Z" fill="#9E7FE0"/><rect x="34" y="52" width="12" height="10" rx="4" fill="#A8754C"/><ellipse cx="40" cy="41" rx="16.5" ry="17.5" fill="#C08A5E"/>' +
+    '<path d="M23 38 C23 20 57 20 57 38 C52 30 29 29 23 38 Z" fill="#1E1210"/>' + hl +
+    '<ellipse cx="33" cy="42" rx="2.6" ry="3.1" fill="#1E1210"/><ellipse cx="47" cy="42" rx="2.6" ry="3.1" fill="#1E1210"/><circle cx="33.9" cy="41" r="1" fill="#fff"/><circle cx="47.9" cy="41" r="1" fill="#fff"/>' +
+    '<path d="M35 49 Q40 54 45 49" fill="none" stroke="#7A2E2A" stroke-width="2" stroke-linecap="round"/><circle cx="28.5" cy="47.5" r="2.8" fill="#FF7A6B" opacity=".5"/><circle cx="51.5" cy="47.5" r="2.8" fill="#FF7A6B" opacity=".5"/>' +
+    '<circle cx="23.5" cy="48" r="1.8" fill="#F6B93B"/><circle cx="56.5" cy="48" r="1.8" fill="#F6B93B"/></svg>';
+}
+function svgOrion(size) {
+  return '<svg viewBox="0 0 80 80" style="width:' + size + 'px;height:' + size + 'px" role="img" aria-label="Orion"><circle cx="40" cy="40" r="38" fill="#C9F3E6"/><path d="M16 80 C18 62 62 62 64 80 Z" fill="#2A1745"/><path d="M33 62 L40 70 L47 62 Z" fill="#23C4A0"/>' +
+    '<rect x="34" y="52" width="12" height="10" rx="4" fill="#4E301B"/><ellipse cx="40" cy="40" rx="17" ry="18" fill="#5C3A22"/><path d="M23 35 C22 18 58 18 57 35 C54 27 27 27 23 35 Z" fill="#140C08"/>' +
+    '<circle cx="33" cy="41" r="2.6" fill="#140C08"/><circle cx="47" cy="41" r="2.6" fill="#140C08"/><circle cx="33.8" cy="40.2" r=".9" fill="#fff"/><circle cx="47.8" cy="40.2" r=".9" fill="#fff"/>' +
+    '<path d="M29 35 L36 34 M44 34 L51 35" stroke="#140C08" stroke-width="1.8" stroke-linecap="round"/><path d="M34 48 Q40 53 46 48" fill="none" stroke="#140C08" stroke-width="2" stroke-linecap="round"/></svg>';
+}
+function guide(el, who, msg) {
+  var girl = who !== 'Orion';
+  $(el).innerHTML = '<div class="guide">' + (girl ? svgAmara(66) : svgOrion(66)) + '<div class="bubble"><b style="color:' + (girl ? '#6B47C9' : '#0F8A6C') + '">' + (girl ? 'Amara Suzanne' : 'Orion') + '</b>' + esc(msg) + '</div></div>';
+}
+
+/* ---------- Navigation ---------- */
+function show(id) {
+  var all = document.querySelectorAll('.screen');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
+  $('s-' + id).classList.add('on');
+  window.scrollTo(0, 0);
+  var inApp = ['accueil', 'argent', 'bilan', 'corps', 'langues', 'lecon', 'lecture', 'moi'].indexOf(id) >= 0;
+  $('nav').style.display = inApp ? 'grid' : 'none';
+  var grp = { bilan: 'argent', lecon: 'langues', lecture: 'langues' }[id] || id;
+  var b = $('nav').querySelectorAll('button');
+  for (var j = 0; j < b.length; j++) b[j].classList.toggle('on', b[j].getAttribute('data-s') === grp);
+}
+function go(id) { var r = { accueil: renderAccueil, argent: renderArgent, bilan: renderBilan, corps: renderCorps, langues: renderLangues, lecture: renderLecture, moi: renderMoi }[id]; if (r) r(); show(id); }
+function soon() { toast('Cette rubrique arrive dans la prochaine version'); }
+
+/* ---------- Profils ---------- */
+function goProfils() {
+  call('listProfiles', {}, function (list) {
+    S.profiles = list;
+    show('profils');
+    if (!list.length) {
+      guide('g-profils', 'Amara', 'Bienvenue ! Crée ton profil de propriétaire avec un code secret de 4 à 6 chiffres.');
+      $('profList').innerHTML = '';
+      $('addProfBtn').textContent = '+ Créer mon profil';
+    } else {
+      guide('g-profils', 'Amara', "Qui est là ? Chaque personne a son propre espace : personne ne voit les comptes des autres.");
+      $('addProfBtn').textContent = "+ Ajouter quelqu'un";
+      var cols = ['#F6B93B', '#23C4A0', '#FF7A6B', '#B9A4FF', '#4A8BD6'];
+      $('profList').innerHTML = list.map(function (p, i) {
+        var c = p.couleur || cols[i % cols.length];
+        return '<button class="prof" style="background:' + c + '" onclick="openLogin(\'' + p.id + '\')"><div class="av" style="color:' + c + '">' + esc(p.nom.charAt(0).toUpperCase()) + '</div><div class="h" style="font-size:18px">' + esc(p.nom) + '</div><div style="font-size:12px;font-weight:700">' + (p.role === 'proprietaire' ? 'Propriétaire' : 'Son espace') + '</div></button>';
+      }).join('');
+    }
+  });
+}
+function openLogin(id) {
+  var p = S.profiles.filter(function (x) { return x.id === id; })[0];
+  modal('<div class="h" style="font-size:22px">Bonjour ' + esc(p.nom) + '</div><label for="pin">Ton code secret</label><input id="pin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="err" id="err"></div><button class="btn plum full" style="margin-top:10px" onclick="doLogin(\'' + id + '\')">Entrer</button>');
+  setTimeout(function () { if ($('pin')) $('pin').focus(); }, 100);
+}
+function doLogin(id) {
+  var auth = { id: id, code: $('pin').value };
+  call('login', { auth: auth }, function (d) { S.auth = auth; S.data = d; closeModal(); go('accueil'); }, function (m) { $('err').textContent = m; });
+}
+function openNewProfile() {
+  var first = !S.profiles.length;
+  var cols = ['#F6B93B', '#23C4A0', '#FF7A6B', '#B9A4FF', '#4A8BD6'];
+  modal('<div class="h" style="font-size:22px">' + (first ? 'Créer mon profil' : "Ajouter quelqu'un") + '</div>' +
+    '<label for="npNom">Prénom</label><input id="npNom" autocomplete="off">' +
+    '<label for="npCode">Son code secret (4 à 6 chiffres)</label><input id="npCode" class="pin" type="password" inputmode="numeric" maxlength="6">' +
+    '<label for="npCol">Couleur</label><select id="npCol">' + cols.map(function (c, i) { return '<option value="' + c + '">' + ['Or', 'Émeraude', 'Corail', 'Lilas', 'Bleu'][i] + '</option>'; }).join('') + '</select>' +
+    (first ? '' : '<label for="npOwner">Ton code de propriétaire (pour autoriser)</label><input id="npOwner" class="pin" type="password" inputmode="numeric" maxlength="6">') +
+    '<div class="err" id="err"></div><button class="btn plum full" style="margin-top:10px" onclick="doNewProfile()">Créer</button>');
+}
+function doNewProfile() {
+  var d = { nom: $('npNom').value, code: $('npCode').value, couleur: $('npCol').value, ownerCode: $('npOwner') ? $('npOwner').value : '' };
+  call('createProfile', d, function (r) {
+    closeModal();
+    if (!S.profiles.length) {
+      var auth = { id: r.id, code: d.code };
+      call('login', { auth: auth }, function (b) { S.auth = auth; S.data = b; go('accueil'); });
+    } else { toast('Profil créé'); goProfils(); }
+  }, function (m) { $('err').textContent = m; });
+}
+function logout() { S.auth = null; S.data = null; goProfils(); }
+
+/* ---------- Calculs ---------- */
+function opsOf(month) { return S.data.operations.filter(function (o) { return !month || String(o.date).slice(0, 7) === month; }); }
+function sum(list, type) { return list.filter(function (o) { return !type || o.type === type; }).reduce(function (a, o) { return a + Number(o.montant); }, 0); }
+function totals(month) {
+  var l = opsOf(month);
+  return { inn: sum(l, 'entree'), out: sum(l, 'sortie'), save: sum(l, 'epargne'), imp: sum(l, 'imprevu') };
+}
+function lastMonths(n, from) {
+  var p = from.split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, 1), out = [];
+  for (var i = n - 1; i >= 0; i--) out.push(ym(new Date(d.getFullYear(), d.getMonth() - i, 1)));
+  return out;
+}
+
+/* ---------- Accueil ---------- */
+function renderAccueil() {
+  var now = new Date();
+  $('todayTxt').textContent = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][now.getDay()] + ' ' + now.getDate() + ' ' + MOIS[now.getMonth()];
+  $('helloTxt').textContent = 'Bonjour ' + S.data.profil.nom;
+  var t = totals(ym(now));
+  var budg = S.data.budgets.reduce(function (a, b) { return a + Number(b.montant); }, 0);
+  $('acc-arg').textContent = budg ? Math.min(999, Math.round((t.out + t.imp) / budg * 100)) + '%' : '→';
+  var msg = (t.inn + t.out + t.save + t.imp) === 0
+    ? "Ce mois-ci, tu n'as encore rien noté. Commence par ton salaire dans Argent !"
+    : 'Ce mois-ci tu as dépensé ' + fcfa(t.out + t.imp) + ' FCFA et mis ' + fcfa(t.save) + ' FCFA de côté.' + (t.save > 0 ? ' Bravo !' : '');
+  guide('g-accueil', 'Amara', msg);
+  $('acc-resume').innerHTML =
+    '<div class="op"><span><span class="dot" style="background:#23C4A0"></span>Entrées</span><b>' + fcfa(t.inn) + '</b></div>' +
+    '<div class="op"><span><span class="dot" style="background:#FF7A6B"></span>Sorties + imprévus</span><b>' + fcfa(t.out + t.imp) + '</b></div>' +
+    '<div class="op"><span><span class="dot" style="background:#F6B93B"></span>Mis de côté</span><b>' + fcfa(t.save) + '</b></div>' +
+    (budg ? '<div class="muted" style="margin-top:6px">Le chiffre « Argent » = part de ton budget déjà utilisée.</div>' : '');
+  renderPiliers();
+}
+
+/* ---------- Argent ---------- */
+function renderArgent() {
+  var m = ym(new Date());
+  var all = totals(null), t = totals(m);
+  $('argMonthTxt').textContent = monthName(m);
+  var V = S.vue || 'solde';
+  var views = [['solde', 'Solde actuel'], ['total', 'Hors épargne'], ['epargne', 'Épargne seule']];
+  $('argViews').innerHTML = views.map(function (v) { var on = v[0] === V; return '<button class="btn" style="flex:1;height:34px;padding:0 4px;font-size:12px;border-radius:13px;background:' + (on ? '#F6B93B' : 'transparent') + ';color:' + (on ? '#3D2600' : '#D9CCF0') + '" onclick="S.vue=\'' + v[0] + '\';renderArgent()">' + v[1] + '</button>'; }).join('');
+  var big = V === 'solde' ? t.inn - t.out - t.imp : V === 'epargne' ? all.save : t.inn - t.out - t.save - t.imp;
+  $('argLabel').textContent = V === 'solde' ? 'Mon solde de ' + monthName(m) + ' (épargne comprise)' : V === 'epargne' ? 'Mon épargne totale (tous les mois)' : 'Reste en poche en ' + monthName(m);
+  $('argSolde').innerHTML = fcfa(big) + ' <span style="font-size:17px;color:#D9CCF0">FCFA</span>';
+  $('argIn').textContent = '↓ ' + fcfa(t.inn) + ' entrés';
+  $('argOut').textContent = '↑ ' + fcfa(t.out + t.imp) + ' sortis';
+  $('argSave').textContent = '→ ' + fcfa(t.save) + ' épargnés';
+  var imp = opsOf(m).filter(function (o) { return o.type === 'imprevu'; });
+  var msg = imp.length ? 'Tu as noté ' + imp.length + ' imprévu' + (imp.length > 1 ? 's' : '') + ' ce mois-ci (' + fcfa(t.imp) + ' FCFA). Ton épargne de précaution est là pour ça !'
+    : 'Note chaque dépense, même petite : à la fin du mois, tu sauras exactement où va ton argent.';
+  guide('g-argent', 'Amara', msg);
+
+  // épargne
+  var months = lastMonths(6, m);
+  var cum = months.map(function (mm) { return sum(S.data.operations.filter(function (o) { return o.type === 'epargne' && String(o.date).slice(0, 7) <= mm; })); });
+  var max = Math.max.apply(null, cum.concat([1]));
+  $('epTotal').textContent = fcfa(cum[cum.length - 1]) + ' FCFA';
+  $('epChart').innerHTML = months.map(function (mm, i) {
+    var h = Math.max(6, Math.round(cum[i] / max * 86)), last = i === months.length - 1;
+    return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:#6B5B80;font-weight:' + (last ? 800 : 600) + '"><div style="width:100%;height:' + h + 'px;border-radius:8px;background:' + (last ? '#2A1745' : '#CDB9F2') + '"></div>' + MOIS[Number(mm.slice(5)) - 1].slice(0, 4).toUpperCase() + '</div>';
+  }).join('');
+  $('epComptes').innerHTML = S.data.comptes.map(function (c) {
+    var tot = sum(S.data.operations.filter(function (o) { return o.type === 'epargne' && o.compte === c.nom; }));
+    var obj = Number(c.objectif) || 0, pct = obj ? Math.min(100, Math.round(tot / obj * 100)) : 0;
+    return '<div style="margin-bottom:10px"><div class="row" style="font-size:14px"><b>' + esc(c.nom) + '</b><span><b>' + fcfa(tot) + '</b>' + (obj ? ' / ' + fcfa(obj) : '') +
+      ' <button class="del" onclick="openObjectif(\'' + c.id + '\')" aria-label="Objectif">✎</button></span></div>' +
+      (obj ? '<div class="bar" style="margin-top:5px"><i style="width:' + pct + '%;background:#F6B93B"></i></div><div class="muted">' + pct + ' % de mon objectif</div>' : '<div class="muted">Touche ✎ pour fixer un objectif</div>') + '</div>';
+  }).join('');
+
+  // budget
+  var spent = {};
+  opsOf(m).filter(function (o) { return o.type === 'sortie'; }).forEach(function (o) { spent[o.categorie] = (spent[o.categorie] || 0) + Number(o.montant); });
+  $('budgetList').innerHTML = S.data.budgets.length ? S.data.budgets.map(function (b) {
+    var s = spent[b.categorie] || 0, lim = Number(b.montant), pct = Math.round(s / lim * 100);
+    var c = pct > 100 ? '#A3281A' : pct > 85 ? '#D9822B' : '#23C4A0';
+    var paid = opsOf(m).some(function (o) { return o.type === 'sortie' && o.categorie === b.categorie && o.libelle === 'Paiement budget'; });
+    return '<div style="margin-bottom:12px;font-size:14px"><div class="row"><span style="display:flex;align-items:center;gap:8px"><button class="del" style="font-size:22px;padding:0;color:' + (paid ? '#23C4A0' : '#CDB9F2') + '" onclick="payBudget(\'' + esc(b.categorie).replace(/&#39;/g, '') + '\',' + lim + ',' + (paid ? 1 : 0) + ')" aria-label="Payé">' + (paid ? '●' : '○') + '</button>' + esc(b.categorie) + (paid ? ' <span class="chip" style="background:#DDF8EF;color:#0F6B53;margin:0">Payé</span>' : '') + '</span><span style="font-weight:700;color:' + (pct > 100 ? '#A3281A' : '#24123D') + '">' + fcfa(s) + ' / ' + fcfa(lim) + '</span></div><div class="bar" style="margin-top:4px"><i style="width:' + Math.min(100, pct) + '%;background:' + c + '"></i></div></div>';
+  }).join('') : '<div class="muted">Pas encore de budget. Touche « Régler » pour fixer combien tu veux dépenser par catégorie.</div>' + '' ;
+  if (S.data.budgets.length) $('budgetList').innerHTML += '<div class="muted">Touche ○ pour cocher ce que tu as payé : la sortie est notée automatiquement.</div>';
+
+  renderGarde(m, spent);
+  renderPourMoi();
+  // abonnements
+  var aboT = S.data.abonnements.reduce(function (a, x) { return a + Number(x.montant); }, 0);
+  $('aboTotal').textContent = fcfa(aboT) + ' / mois';
+  $('aboList').innerHTML = S.data.abonnements.length ? S.data.abonnements.map(function (a) {
+    var paid = opsOf(m).some(function (o) { return o.type === 'sortie' && o.categorie === 'Abonnements' && o.libelle === a.nom; });
+    return '<div class="op"><span><b>' + esc(a.nom) + '</b><br><span class="muted">' + fcfa(a.montant) + (a.jour ? ' · le ' + esc(a.jour) : '') + '</span></span><span>' +
+      (paid ? '<span class="chip" style="background:#DDF8EF;color:#0F6B53;margin:0">Payé</span>' : '<button class="btn ghost" style="height:34px;font-size:12px;padding:0 10px" onclick="payAbo(\'' + a.id + '\')">Noter le paiement</button>') +
+      ' <button class="del" style="color:#6B47C9" onclick="openAbo(\'' + a.id + '\')" aria-label="Modifier">✎</button><button class="del" onclick="delAbo(\'' + a.id + '\')" aria-label="Supprimer">×</button></span></div>';
+  }).join('') : '<div class="muted">Ajoute tes abonnements (forfait, streaming…) pour savoir combien ils te coûtent par mois.</div>';
+
+  // opérations du mois
+  var F = S.filtre || 'tout';
+  $('opFilter').innerHTML = [['tout', 'Tout'], ['hors', 'Hors épargne'], ['ep', 'Épargne seule']].map(function (f) { var on = f[0] === F; return '<button class="chip" style="border:none;margin:0;cursor:pointer;background:' + (on ? '#2A1745' : '#F0E8F7') + ';color:' + (on ? '#F6B93B' : '#4B2F8F') + '" onclick="S.filtre=\'' + f[0] + '\';renderArgent()">' + f[1] + '</button>'; }).join('');
+  var lst = opsOf(m).filter(function (o) { return F === 'tout' || (F === 'ep' ? o.type === 'epargne' : o.type !== 'epargne'); });
+  $('opList').innerHTML = opsHtml(lst) || '<div class="muted">Rien pour l\'instant. Utilise les 4 gros boutons pour tout noter.</div>';
+}
+
+function opsHtml(list) {
+  var ops = list.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.cree_le < b.cree_le ? 1 : -1); });
+  var meta = { entree: ['#23C4A0', '+ ', '#0F6B53'], sortie: ['#FF7A6B', '− ', '#A3281A'], epargne: ['#F6B93B', '→ ', '#7A4B00'], imprevu: ['#9E7FE0', '− ', '#4B2F8F'] };
+  return ops.map(function (o) {
+    var mt = meta[o.type] || meta.sortie;
+    var lab = o.type === 'epargne' ? '→ ' + o.compte : (o.libelle || o.categorie);
+    return '<div class="op"><span><span class="dot" style="background:' + mt[0] + '"></span>' + esc(lab) + '<br><span class="muted" style="margin-left:17px">' + esc(o.categorie || (o.type === 'epargne' ? 'Épargne' : '')) + ' · ' + esc(o.date.slice(8, 10) + '/' + o.date.slice(5, 7)) + '</span></span>' +
+      '<span style="white-space:nowrap"><b style="color:' + mt[2] + '">' + mt[1] + fcfa(o.montant) + '</b><button class="del" style="color:#6B47C9" onclick="openOp(\'' + o.type + '\',\'' + o.id + '\')" aria-label="Modifier">✎</button><button class="del" onclick="delOp(\'' + o.id + '\')" aria-label="Supprimer">×</button></span></div>';
+  }).join('');
+}
+
+function openOp(type, editId, preset) {
+  var o = editId ? S.data.operations.filter(function (x) { return x.id === editId; })[0] : (preset || {});
+  var titles = { entree: 'Nouvelle entrée', sortie: 'Nouvelle sortie', epargne: 'Je mets de côté', imprevu: 'Un imprévu' };
+  var cats = CAT[type] || [];
+  if (o.categorie && type !== 'epargne' && cats.indexOf(o.categorie) < 0) cats = cats.concat([o.categorie]);
+  var field = type === 'epargne'
+    ? '<label for="opCompte">Sur quel compte ?</label><select id="opCompte">' + S.data.comptes.map(function (c) { return '<option' + (c.nom === o.compte ? ' selected' : '') + '>' + esc(c.nom) + '</option>'; }).join('') + '</select>'
+    : '<label for="opCat">Catégorie</label><select id="opCat">' + cats.map(function (c) { return '<option' + (c === o.categorie ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>';
+  modal('<div class="h" style="font-size:22px">' + (editId ? 'Modifier' : titles[type]) + '</div>' +
+    '<label for="opMontant">Montant (FCFA)</label><input id="opMontant" type="text" inputmode="numeric" placeholder="ex. 25000" value="' + esc(o.montant || '') + '">' + field +
+    '<label for="opLib">Détail (facultatif)</label><input id="opLib" placeholder="ex. marché, taxi…" value="' + esc(o.libelle || '') + '">' +
+    '<label for="opDate">Date</label><input id="opDate" type="date" value="' + esc(o.date || localDate()) + '">' +
+    '<div class="err" id="err"></div><button class="btn plum full" style="margin-top:10px" onclick="saveOp(\'' + type + '\',\'' + (editId || '') + '\')">Enregistrer</button>');
+  if (!editId) setTimeout(function () { if ($('opMontant') && !$('opMontant').value) $('opMontant').focus(); }, 100);
+}
+function saveOp(type, editId) {
+  var op = { type: type, montant: String($('opMontant').value).replace(/[^\d]/g, ''), libelle: $('opLib').value, date: $('opDate').value,
+    categorie: $('opCat') ? $('opCat').value : 'Épargne', compte: $('opCompte') ? $('opCompte').value : '' };
+  var after = function (d) { S.data = d; closeModal(); if ($('s-bilan').classList.contains('on')) renderBilan(); else renderArgent(); toast(editId ? 'Modifié' : 'C\'est noté !'); };
+  if (editId) call('updateOperation', { auth: S.auth, opId: editId, op: op }, after, function (m) { $('err').textContent = m; });
+  else call('addOperation', { auth: S.auth, op: op }, after, function (m) { $('err').textContent = m; });
+}
+function delOp(id) { if (!confirm('Supprimer cette ligne ?')) return; call('deleteOperation', { auth: S.auth, opId: id }, function (d) { S.data = d; if ($('s-bilan').classList.contains('on')) renderBilan(); else renderArgent(); }); }
+function openCompte() {
+  modal('<div class="h" style="font-size:22px">Nouveau compte d\'épargne</div><label for="cNom">Nom</label><input id="cNom" placeholder="ex. Voyage, Études…"><label for="cObj">Objectif (facultatif, FCFA)</label><input id="cObj" inputmode="numeric"><div class="err" id="err"></div><button class="btn plum full" style="margin-top:10px" onclick="saveCompte()">Créer</button>');
+}
+function saveCompte() { call('addCompte', { auth: S.auth, nom: $('cNom').value, objectif: String($('cObj').value).replace(/[^\d]/g, '') }, function (d) { S.data = d; closeModal(); renderArgent(); }, function (m) { $('err').textContent = m; }); }
+function openObjectif(id) {
+  var c = S.data.comptes.filter(function (x) { return x.id === id; })[0];
+  modal('<div class="h" style="font-size:22px">' + esc(c.nom) + '</div><label for="oNom">Nom du compte</label><input id="oNom" value="' + esc(c.nom) + '"><label for="oObj">Mon objectif (FCFA)</label><input id="oObj" inputmode="numeric" value="' + esc(c.objectif) + '">' +
+    '<button class="btn plum full" style="margin-top:14px" onclick="saveObjectif(\'' + id + '\')">Enregistrer</button>' +
+    '<button class="btn ghost full" style="margin-top:8px" onclick="delCompte(\'' + id + '\')">Supprimer ce compte</button>');
+}
+function saveObjectif(id) { call('updateCompte', { auth: S.auth, compteId: id, nom: $('oNom').value, objectif: String($('oObj').value).replace(/[^\d]/g, '') }, function (d) { S.data = d; closeModal(); renderArgent(); }); }
+function delCompte(id) { if (!confirm('Supprimer ce compte ? (les opérations déjà notées restent)')) return; call('deleteCompte', { auth: S.auth, compteId: id }, function (d) { S.data = d; closeModal(); renderArgent(); }); }
+function payBudget(cat, lim, paid) {
+  if (paid) { toast('Déjà payé ce mois-ci. Pour annuler, supprime la ligne « Paiement budget ».'); return; }
+  openOp('sortie', null, { categorie: cat, montant: String(lim), libelle: 'Paiement budget', date: localDate() });
+}
+function openBudget() {
+  var cur = {}; S.data.budgets.forEach(function (b) { cur[b.categorie] = b.montant; });
+  modal('<div class="h" style="font-size:22px">Mon argent prévu</div><label for="bgTot">Mon budget total du mois (FCFA)</label><input id="bgTot" inputmode="numeric" value="' + esc(param('budget_total', '')) + '"><div class="muted" style="margin-top:12px;font-weight:700">Ce qui le compose (laisse vide si rien)</div>' +
+    CAT.sortie.map(function (c, i) { return '<label for="bg' + i + '">' + esc(c) + '</label><input id="bg' + i + '" inputmode="numeric" value="' + esc(cur[c] || '') + '">'; }).join('') +
+    '<button class="btn plum full" style="margin-top:14px" onclick="saveBudget()">Enregistrer</button>');
+}
+function saveBudget() {
+  var tot = String($('bgTot').value).replace(/[^\d]/g, '');
+  if (tot !== String(param('budget_total', ''))) { gen('set', { table: 'PARAMS', key: { cle: 'budget_total' }, row: { valeur: tot } }, function () { renderArgent(); }); }
+  var cur = {}; S.data.budgets.forEach(function (b) { cur[b.categorie] = String(b.montant); });
+  var todo = [];
+  CAT.sortie.forEach(function (c, i) { var v = String($('bg' + i).value).replace(/[^\d]/g, ''); if ((cur[c] || '') !== v) todo.push({ c: c, v: v }); });
+  closeModal();
+  (function next() {
+    if (!todo.length) { renderArgent(); toast('Budget enregistré'); return; }
+    var x = todo.shift();
+    call('setBudget', { auth: S.auth, categorie: x.c, montant: x.v }, function (d) { S.data = d; next(); });
+  })();
+}
+function renderGarde(m, spent) {
+  var sumCat = S.data.budgets.reduce(function (a, b) { return a + Number(b.montant); }, 0);
+  var total = Number(param('budget_total', '')) || sumCat;
+  var t = totals(m);
+  var place = sum(opsOf(m).filter(function (o) { return o.type === 'epargne' && o.libelle === 'Reste du budget'; }));
+  var depense = t.out + t.imp, reste = total - depense - place;
+  if (!total) { $('budTotal').innerHTML = '<div class="muted">Touche « Régler » : indique ton budget total du mois, puis ce qui le compose (Pour moi, Alimentation…).</div>'; $('gardeBox').innerHTML = ''; return; }
+  $('budTotal').innerHTML = '<div class="row" style="background:#F7F1FB;border-radius:14px;padding:10px 12px"><span style="font-weight:700">Budget total du mois</span><b class="h" style="font-size:20px">' + fcfa(total) + '</b></div>' +
+    (total > sumCat && sumCat ? '<div class="muted" style="margin-top:4px">Non réparti : ' + fcfa(total - sumCat) + '</div>' : '');
+  $('gardeBox').innerHTML = '<div style="background:#DDF8EF;border-radius:18px;padding:12px 14px;margin-top:8px">' +
+    '<div class="row"><span style="font-weight:800;color:#0F6B53">Reste non touché</span><b class="h" style="font-size:22px;color:' + (reste >= 0 ? '#0F6B53' : '#A3281A') + '">' + fcfa(reste) + '</b></div>' +
+    '<div class="muted" style="color:#2E6B5A;font-size:12px;margin-top:2px">' + fcfa(total) + ' prévus − ' + fcfa(depense) + ' dépensés' + (place ? ' − ' + fcfa(place) + ' déjà placés en épargne' : '') + '</div>' +
+    (reste > 0 ? '<button class="btn full" style="margin-top:10px;height:46px;background:#0F6B53;color:#fff" onclick="placerReste(' + reste + ')">Je n\'ai pas touché : en épargne</button>' +
+      '<button class="btn full" style="margin-top:8px;height:46px;background:#fff;color:#0F6B53" onclick="openOp(\'sortie\')">J\'ai dépensé dedans : je dis quoi</button>' : '') +
+    '</div>';
+}
+function placerReste(montant) {
+  var hasGarde = S.data.comptes.some(function (c) { return c.nom === 'Gardé de côté'; });
+  var go = function () { openOp('epargne', null, { montant: String(montant), compte: 'Gardé de côté', libelle: 'Reste du budget', date: localDate() }); };
+  if (hasGarde) go();
+  else call('addCompte', { auth: S.auth, nom: 'Gardé de côté', objectif: '' }, function (d) { S.data = d; go(); });
+}
+function openAbo(id) {
+  var a = id ? S.data.abonnements.filter(function (x) { return x.id === id; })[0] : { nom: '', montant: '', jour: '' };
+  modal('<div class="h" style="font-size:22px">' + (id ? 'Modifier l\'abonnement' : 'Nouvel abonnement') + '</div><label for="aNom">Nom</label><input id="aNom" placeholder="ex. Forfait mobile" value="' + esc(a.nom) + '"><label for="aMt">Montant par mois (FCFA)</label><input id="aMt" inputmode="numeric" value="' + esc(a.montant) + '"><label for="aJour">Jour de prélèvement (facultatif)</label><input id="aJour" inputmode="numeric" placeholder="ex. 5" value="' + esc(a.jour) + '"><div class="err" id="err"></div><button class="btn plum full" style="margin-top:10px" onclick="saveAbo(\'' + (id || '') + '\')">Enregistrer</button>');
+}
+function saveAbo(id) {
+  var d = { auth: S.auth, nom: $('aNom').value, montant: String($('aMt').value).replace(/[^\d]/g, ''), jour: $('aJour').value };
+  var add = function () { call('addAbonnement', d, function (r) { S.data = r; closeModal(); renderArgent(); toast(id ? 'Modifié' : 'Ajouté'); }, function (m) { $('err').textContent = m; }); };
+  if (id) call('deleteAbonnement', { auth: S.auth, aboId: id }, function () { add(); }); else add();
+}
+function delAbo(id) { if (!confirm('Supprimer cet abonnement ?')) return; call('deleteAbonnement', { auth: S.auth, aboId: id }, function (d) { S.data = d; renderArgent(); }); }
+function payAbo(id) {
+  var a = S.data.abonnements.filter(function (x) { return x.id === id; })[0];
+  call('addOperation', { auth: S.auth, op: { type: 'sortie', montant: a.montant, categorie: 'Abonnements', libelle: a.nom, date: localDate() } }, function (d) { S.data = d; renderArgent(); toast('Paiement noté'); });
+}
+
+/* ---------- Bilan ---------- */
+function shiftMonth(k) { var p = S.month.split('-'); S.month = ym(new Date(Number(p[0]), Number(p[1]) - 1 + k, 1)); renderBilan(); }
+function renderBilan() {
+  var m = S.month, t = totals(m);
+  $('bilMonthTxt').textContent = monthName(m);
+  $('bIn').textContent = fcfa(t.inn); $('bOut').textContent = fcfa(t.out); $('bSave').textContent = fcfa(t.save); $('bImp').textContent = fcfa(t.imp);
+  var cats = {};
+  opsOf(m).filter(function (o) { return o.type === 'sortie' || o.type === 'imprevu'; }).forEach(function (o) { var k = o.type === 'imprevu' ? 'Imprévus' : o.categorie; cats[k] = (cats[k] || 0) + Number(o.montant); });
+  var keys = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; }), tot = t.out + t.imp, acc = 0;
+  if (tot > 0) {
+    var stops = keys.map(function (k, i) { var a0 = acc; acc += cats[k] / tot * 100; return COL[i % COL.length] + ' ' + a0.toFixed(2) + '% ' + acc.toFixed(2) + '%'; });
+    $('donut').style.background = 'conic-gradient(' + stops.join(',') + ')';
+    $('donut').innerHTML = '<div style="width:56px;height:56px;border-radius:28px;background:#fff;margin:27px"></div>';
+    $('donutLeg').innerHTML = keys.map(function (k, i) { return '<div style="margin-bottom:5px"><span class="dot" style="background:' + COL[i % COL.length] + '"></span>' + esc(k) + ' <b>' + Math.round(cats[k] / tot * 100) + ' %</b></div>'; }).join('');
+  } else {
+    $('donut').style.background = '#F0E8F7'; $('donut').innerHTML = ''; $('donutLeg').innerHTML = '<span class="muted">Aucune dépense notée ce mois-ci.</span>';
+  }
+  var months = lastMonths(6, m), rows = months.map(function (mm) { var x = totals(mm); return { m: mm, out: x.out + x.imp, save: x.save, any: (x.inn + x.out + x.save + x.imp) > 0 }; });
+  var used = rows.filter(function (r) { return r.any; });
+  var avgO = used.length ? used.reduce(function (a, r) { return a + r.out; }, 0) / used.length : 0;
+  var avgS = used.length ? used.reduce(function (a, r) { return a + r.save; }, 0) / used.length : 0;
+  $('avgOut').textContent = fcfa(avgO); $('avgSave').textContent = fcfa(avgS);
+  var mx = Math.max.apply(null, rows.map(function (r) { return Math.max(r.out, r.save); }).concat([1]));
+  $('avgChart').innerHTML = rows.map(function (r) {
+    return '<div style="flex:1;display:flex;gap:3px;align-items:flex-end;height:100%"><div style="flex:1;border-radius:4px;background:#FF7A6B;height:' + Math.max(3, r.out / mx * 64) + 'px"></div><div style="flex:1;border-radius:4px;background:#F6B93B;height:' + Math.max(3, r.save / mx * 64) + 'px"></div></div>';
+  }).join('');
+  var msg = !used.length ? 'Quand tu auras noté quelques mois, je te montrerai tes moyennes.'
+    : (t.save > avgS && t.save > 0 ? 'Ce mois-ci tu as mis ' + fcfa(t.save - avgS) + ' FCFA de plus de côté que ta moyenne. Bravo !'
+      : 'Ta moyenne : ' + fcfa(avgO) + ' FCFA dépensés et ' + fcfa(avgS) + ' FCFA épargnés par mois (sur ' + used.length + ' mois).');
+  guide('g-bilan', 'Orion', msg);
+  $('bilOps').innerHTML = opsHtml(opsOf(m)) || '<div class="muted" style="margin-top:6px">Rien de noté ce mois-là.</div>';
+}
+
+/* ---------- Contenu des langues ---------- */
+var THEMES1 = ["Me présenter", "Politesse et formules utiles", "La famille", "Au marché", "Au bureau", "L'argent et les chiffres", "Révision de la semaine",
+  "Les jours et l'heure", "La maison", "Manger et boire", "Les transports", "Au téléphone", "Les mails", "Révision 2",
+  "La météo", "La santé", "Les vêtements", "Les loisirs", "Le sport", "Les émotions", "Révision 3",
+  "Demander son chemin", "Au restaurant", "À la banque", "Faire des projets", "Raconter sa journée", "Donner son avis", "Révision 4",
+  "Petite conversation", "Bilan du niveau 1"];
+var LEVELS = ["Niveau 1 · Débutant — les bases de tous les jours", "Niveau 2 · Le quotidien", "Niveau 3 · Le travail", "Niveau 4 · La conversation", "Niveau 5 · Je parle couramment"];
+
+var LANG = {
+  en: {
+    nom: "Anglais", voix: "en-US",
+    jours: {
+      1: { astuce: "« I'm » = « I am ». À l'oral, on le dit presque toujours en version courte.", items: [
+        ["Hello, my name is Mazal.", "Bonjour, je m'appelle Mazal."], ["Nice to meet you.", "Enchantée."], ["I'm from Gabon.", "Je viens du Gabon."],
+        ["I live in Libreville.", "J'habite à Libreville."], ["I work in a bank.", "Je travaille dans une banque."], ["I'm an accountant.", "Je suis comptable."],
+        ["What's your name?", "Comment tu t'appelles ?"], ["Where are you from?", "D'où viens-tu ?"], ["What do you do?", "Qu'est-ce que tu fais dans la vie ?"],
+        ["How old are you?", "Quel âge as-tu ?"], ["I have a big family.", "J'ai une grande famille."], ["I speak French.", "Je parle français."],
+        ["I'm learning English.", "J'apprends l'anglais."], ["See you soon!", "À bientôt !"], ["Have a nice day!", "Bonne journée !"]] },
+      2: { astuce: "« Could you… ? » est la façon polie de demander quelque chose. Très utile au travail.", items: [
+        ["Please.", "S'il te plaît / s'il vous plaît."], ["Thank you very much.", "Merci beaucoup."], ["You're welcome.", "De rien."],
+        ["Excuse me.", "Excusez-moi."], ["I'm sorry.", "Je suis désolée."], ["No problem.", "Pas de problème."],
+        ["Could you repeat that, please?", "Pouvez-vous répéter, s'il vous plaît ?"], ["Could you speak more slowly?", "Pourriez-vous parler plus lentement ?"],
+        ["I don't understand.", "Je ne comprends pas."], ["What does this mean?", "Qu'est-ce que ça veut dire ?"], ["How do you say this in English?", "Comment dit-on ça en anglais ?"],
+        ["Of course.", "Bien sûr."], ["Good morning.", "Bonjour (le matin)."], ["Good evening.", "Bonsoir."], ["Take care.", "Prends soin de toi."]] },
+      3: { astuce: "En anglais, l'âge se dit avec « to be » : « He is seven » (il EST sept ans), pas « he has ».", items: [
+        ["This is my family.", "Voici ma famille."], ["My mother and my father", "Ma mère et mon père"], ["My son and my daughter", "Mon fils et ma fille"],
+        ["My brother and my sister", "Mon frère et ma sœur"], ["My children are at school.", "Mes enfants sont à l'école."], ["The oldest and the youngest", "L'aîné et le plus jeune"],
+        ["He is seven years old.", "Il a sept ans."], ["She is very funny.", "Elle est très drôle."], ["We live together.", "Nous vivons ensemble."],
+        ["I love spending time with them.", "J'adore passer du temps avec eux."], ["Do you have children?", "As-tu des enfants ?"], ["My husband", "Mon mari"],
+        ["My grandparents", "Mes grands-parents"], ["My cousin", "Mon cousin / ma cousine"], ["We are a big family.", "Nous sommes une grande famille."]] },
+      4: { astuce: "« How much is it? » sert pour un prix. « How many? » sert pour compter des choses.", items: [
+        ["How much is it?", "Combien ça coûte ?"], ["It's too expensive.", "C'est trop cher."], ["Can you give me a discount?", "Vous pouvez me faire un prix ?"],
+        ["I'd like two kilos of tomatoes.", "Je voudrais deux kilos de tomates."], ["Do you have fish?", "Avez-vous du poisson ?"], ["Fresh vegetables", "Des légumes frais"],
+        ["I'll take this one.", "Je prends celui-ci."], ["That's all, thank you.", "C'est tout, merci."], ["Can I pay by card?", "Je peux payer par carte ?"],
+        ["Here is the money.", "Voici l'argent."], ["Keep the change.", "Gardez la monnaie."], ["A bag, please.", "Un sac, s'il vous plaît."],
+        ["Is it ripe?", "C'est mûr ?"], ["It's cheap.", "Ce n'est pas cher."], ["Where is the market?", "Où est le marché ?"]] },
+      5: { astuce: "« Let me… » (laisse-moi…) est parfait au bureau : « Let me check », « Let me think ».", items: [
+        ["I have a meeting at ten.", "J'ai une réunion à dix heures."], ["Let me check and get back to you.", "Je vérifie et je reviens vers toi."],
+        ["Could you send me the file?", "Peux-tu m'envoyer le fichier ?"], ["The deadline is Friday.", "La date limite est vendredi."],
+        ["I'm working on the report.", "Je travaille sur le rapport."], ["Can we talk later?", "On peut en parler plus tard ?"], ["I agree.", "Je suis d'accord."],
+        ["I'm not sure.", "Je ne suis pas sûre."], ["My boss", "Mon chef / ma cheffe"], ["A colleague", "Un(e) collègue"],
+        ["I'll be there in five minutes.", "J'arrive dans cinq minutes."], ["Thanks for your help.", "Merci pour ton aide."], ["The balance sheet", "Le bilan comptable"],
+        ["Can you explain this to me?", "Tu peux m'expliquer ça ?"], ["Good job!", "Beau travail !"]] },
+      6: { astuce: "En anglais, on écrit les milliers avec une virgule : 50,000 = cinquante mille.", items: [
+        ["One, two, three", "Un, deux, trois"], ["Ten, twenty, thirty", "Dix, vingt, trente"], ["One hundred", "Cent"], ["One thousand", "Mille"],
+        ["One million", "Un million"], ["I save money every month.", "J'épargne chaque mois."], ["My salary", "Mon salaire"], ["I spend too much.", "Je dépense trop."],
+        ["A bank account", "Un compte bancaire"], ["To pay", "Payer"], ["To borrow", "Emprunter"], ["To lend", "Prêter"],
+        ["It costs fifty thousand francs.", "Ça coûte cinquante mille francs."], ["A budget", "Un budget"], ["I'm saving for a plot of land.", "J'économise pour un terrain."]] }
+    },
+    textes: [
+      { titre: "Ada's savings", texte: "Every month, Ada puts a little money aside. It is not much, but she is steady. Her friends laugh, but she knows that small steps build big things. One day, she will buy her own land.",
+        mots: { every: "chaque", month: "mois", ada: "Ada (prénom)", puts: "met", a: "un / une", little: "un peu de", money: "argent", aside: "de côté", it: "ça / il", is: "est", not: "pas", much: "beaucoup", but: "mais", she: "elle", steady: "régulière, constante", her: "ses / son", friends: "amis", laugh: "rient", knows: "sait", that: "que", small: "petits", steps: "pas, étapes", build: "construisent", big: "grandes", things: "choses", one: "un", day: "jour", will: "(futur)", buy: "acheter", own: "propre (à elle)", land: "terrain" } },
+      { titre: "A busy Monday", texte: "On Monday, Ada wakes up early. She drinks a glass of water and goes for a walk. At the office, she has a meeting with her boss. In the evening, she reads a story to her children.",
+        mots: { on: "(le jour)", monday: "lundi", ada: "Ada", wakes: "se réveille (wake up)", up: "(wake up = se réveiller)", early: "tôt", she: "elle", drinks: "boit", a: "un / une", glass: "verre", of: "de", water: "eau", and: "et", goes: "va", for: "pour", walk: "marche, promenade", at: "à / au", the: "le / la", office: "bureau", has: "a", meeting: "réunion", with: "avec", her: "sa / ses", boss: "chef(fe)", in: "dans / en", evening: "soir", reads: "lit", story: "histoire", to: "à", children: "enfants" } }
+    ]
+  },
+  es: {
+    nom: "Espagnol", voix: "es-ES",
+    jours: {
+      1: { astuce: "« Me llamo » veut dire « je m'appelle ». En espagnol, on oublie souvent le « yo » (je).", items: [
+        ["Hola, me llamo Mazal.", "Bonjour, je m'appelle Mazal."], ["Mucho gusto.", "Enchantée."], ["Soy de Gabón.", "Je viens du Gabon."],
+        ["Vivo en Libreville.", "J'habite à Libreville."], ["Trabajo en un banco.", "Je travaille dans une banque."], ["Soy contable.", "Je suis comptable."],
+        ["¿Cómo te llamas?", "Comment tu t'appelles ?"], ["¿De dónde eres?", "D'où viens-tu ?"], ["¿A qué te dedicas?", "Qu'est-ce que tu fais dans la vie ?"],
+        ["¿Cuántos años tienes?", "Quel âge as-tu ?"], ["Tengo una familia grande.", "J'ai une grande famille."], ["Hablo francés.", "Je parle français."],
+        ["Estoy aprendiendo español.", "J'apprends l'espagnol."], ["¡Hasta pronto!", "À bientôt !"], ["¡Que tengas un buen día!", "Bonne journée !"]] },
+      2: { astuce: "Avec « usted » (vous de politesse), on dit « ¿Puede…? » au lieu de « ¿Puedes…? ».", items: [
+        ["Por favor.", "S'il te plaît / s'il vous plaît."], ["Muchas gracias.", "Merci beaucoup."], ["De nada.", "De rien."],
+        ["Disculpe.", "Excusez-moi."], ["Lo siento.", "Je suis désolée."], ["No hay problema.", "Pas de problème."],
+        ["¿Puede repetir, por favor?", "Pouvez-vous répéter, s'il vous plaît ?"], ["¿Puede hablar más despacio?", "Pouvez-vous parler plus lentement ?"],
+        ["No entiendo.", "Je ne comprends pas."], ["¿Qué significa esto?", "Qu'est-ce que ça veut dire ?"], ["¿Cómo se dice esto en español?", "Comment dit-on ça en espagnol ?"],
+        ["Claro.", "Bien sûr."], ["Buenos días.", "Bonjour (le matin)."], ["Buenas noches.", "Bonsoir / bonne nuit."], ["Cuídate.", "Prends soin de toi."]] },
+      3: { astuce: "« Hijos » veut dire « enfants » (garçons et filles ensemble), pas seulement « fils ».", items: [
+        ["Esta es mi familia.", "Voici ma famille."], ["Mi madre y mi padre", "Ma mère et mon père"], ["Mi hijo y mi hija", "Mon fils et ma fille"],
+        ["Mi hermano y mi hermana", "Mon frère et ma sœur"], ["Mis hijos están en la escuela.", "Mes enfants sont à l'école."], ["El mayor y el menor", "L'aîné et le plus jeune"],
+        ["Tiene siete años.", "Il a sept ans."], ["Ella es muy graciosa.", "Elle est très drôle."], ["Vivimos juntos.", "Nous vivons ensemble."],
+        ["Me encanta pasar tiempo con ellos.", "J'adore passer du temps avec eux."], ["¿Tienes hijos?", "As-tu des enfants ?"], ["Mi esposo", "Mon mari"],
+        ["Mis abuelos", "Mes grands-parents"], ["Mi primo y mi prima", "Mon cousin et ma cousine"], ["Somos una familia grande.", "Nous sommes une grande famille."]] },
+      4: { astuce: "« Quisiera » (je voudrais) est plus poli que « quiero » (je veux).", items: [
+        ["¿Cuánto cuesta?", "Combien ça coûte ?"], ["Es demasiado caro.", "C'est trop cher."], ["¿Me hace un descuento?", "Vous me faites un prix ?"],
+        ["Quisiera dos kilos de tomates.", "Je voudrais deux kilos de tomates."], ["¿Tiene pescado?", "Avez-vous du poisson ?"], ["Verduras frescas", "Des légumes frais"],
+        ["Me llevo este.", "Je prends celui-ci."], ["Eso es todo, gracias.", "C'est tout, merci."], ["¿Puedo pagar con tarjeta?", "Je peux payer par carte ?"],
+        ["Aquí tiene el dinero.", "Voici l'argent."], ["Quédese con el cambio.", "Gardez la monnaie."], ["Una bolsa, por favor.", "Un sac, s'il vous plaît."],
+        ["¿Está maduro?", "C'est mûr ?"], ["Es barato.", "Ce n'est pas cher."], ["¿Dónde está el mercado?", "Où est le marché ?"]] },
+      5: { astuce: "« Jefe » pour un homme, « jefa » pour une femme : en espagnol, beaucoup de mots changent selon le genre.", items: [
+        ["Tengo una reunión a las diez.", "J'ai une réunion à dix heures."], ["Lo reviso y te digo.", "Je vérifie et je te redis."],
+        ["¿Me puedes enviar el archivo?", "Peux-tu m'envoyer le fichier ?"], ["La fecha límite es el viernes.", "La date limite est vendredi."],
+        ["Estoy trabajando en el informe.", "Je travaille sur le rapport."], ["¿Hablamos más tarde?", "On en parle plus tard ?"], ["Estoy de acuerdo.", "Je suis d'accord."],
+        ["No estoy segura.", "Je ne suis pas sûre."], ["Mi jefa", "Ma cheffe"], ["Un compañero de trabajo", "Un collègue"],
+        ["Llego en cinco minutos.", "J'arrive dans cinq minutes."], ["Gracias por tu ayuda.", "Merci pour ton aide."], ["El balance", "Le bilan comptable"],
+        ["¿Me lo puedes explicar?", "Tu peux me l'expliquer ?"], ["¡Buen trabajo!", "Beau travail !"]] },
+      6: { astuce: "En espagnol, « cien » devient « ciento » devant un autre nombre : ciento veinte = 120.", items: [
+        ["Uno, dos, tres", "Un, deux, trois"], ["Diez, veinte, treinta", "Dix, vingt, trente"], ["Cien", "Cent"], ["Mil", "Mille"],
+        ["Un millón", "Un million"], ["Ahorro dinero cada mes.", "J'épargne chaque mois."], ["Mi sueldo", "Mon salaire"], ["Gasto demasiado.", "Je dépense trop."],
+        ["Una cuenta bancaria", "Un compte bancaire"], ["Pagar", "Payer"], ["Pedir prestado", "Emprunter"], ["Prestar", "Prêter"],
+        ["Cuesta cincuenta mil francos.", "Ça coûte cinquante mille francs."], ["Un presupuesto", "Un budget"], ["Ahorro para comprar un terreno.", "J'économise pour acheter un terrain."]] }
+    },
+    textes: [
+      { titre: "Los ahorros de Ada", texte: "Cada mes, Ada guarda un poco de dinero. No es mucho, pero es constante. Sus amigos se ríen, pero ella sabe que los pequeños pasos construyen grandes cosas. Un día, comprará su propio terreno.",
+        mots: { cada: "chaque", mes: "mois", ada: "Ada (prénom)", guarda: "met de côté", un: "un", poco: "peu", de: "de", dinero: "argent", no: "pas / non", es: "est", mucho: "beaucoup", pero: "mais", constante: "constante", sus: "ses", amigos: "amis", se: "se", "ríen": "rient", ella: "elle", sabe: "sait", que: "que", los: "les", "pequeños": "petits", pasos: "pas, étapes", construyen: "construisent", grandes: "grandes", cosas: "choses", "día": "jour", "comprará": "achètera", su: "son / sa", propio: "propre (à elle)", terreno: "terrain" } },
+      { titre: "Un lunes ocupado", texte: "El lunes, Ada se despierta temprano. Bebe un vaso de agua y sale a caminar. En la oficina, tiene una reunión con su jefa. Por la noche, lee un cuento a sus hijos.",
+        mots: { el: "le", lunes: "lundi", ada: "Ada", se: "se", despierta: "réveille (se despierta = se réveille)", temprano: "tôt", bebe: "boit", un: "un", vaso: "verre", de: "de", agua: "eau", y: "et", sale: "sort", a: "à", caminar: "marcher", en: "dans / à", la: "la", oficina: "bureau", tiene: "a", una: "une", "reunión": "réunion", con: "avec", su: "sa / son", jefa: "cheffe", por: "pendant, par", noche: "soir, nuit", lee: "lit", cuento: "conte, histoire", sus: "ses", hijos: "enfants" } }
+    ]
+  }
+};
+
+/* ---------- Niveau 1 : jours 8 à 30 (anglais + espagnol) ---------- */
+var JOURS_SUITE = {
+  8: { en: "« o'clock » sert seulement pour les heures pile : eight o'clock = 8 h 00.", es: "Pour 1 h, on dit « Es la una » ; pour les autres heures, « Son las… ».", items: [
+    ["What time is it?", "¿Qué hora es?", "Quelle heure est-il ?"], ["It's eight o'clock.", "Son las ocho.", "Il est huit heures."], ["It's half past nine.", "Son las nueve y media.", "Il est neuf heures et demie."],
+    ["Monday, Tuesday, Wednesday", "Lunes, martes, miércoles", "Lundi, mardi, mercredi"], ["Thursday and Friday", "Jueves y viernes", "Jeudi et vendredi"], ["Saturday and Sunday", "Sábado y domingo", "Samedi et dimanche"],
+    ["Today", "Hoy", "Aujourd'hui"], ["Tomorrow", "Mañana", "Demain"], ["Yesterday", "Ayer", "Hier"], ["This weekend", "Este fin de semana", "Ce week-end"],
+    ["I'm late.", "Llego tarde.", "Je suis en retard."], ["See you on Monday.", "Nos vemos el lunes.", "À lundi."]] },
+  9: { en: "« At home » = à la maison. On ne dit pas « at the home ».", es: "« Estar en casa » = être à la maison, sans « la ».", items: [
+    ["My house", "Mi casa", "Ma maison"], ["The kitchen", "La cocina", "La cuisine"], ["The living room", "La sala", "Le salon"], ["The bedroom", "El dormitorio", "La chambre"],
+    ["The bathroom", "El baño", "La salle de bain"], ["I'm at home.", "Estoy en casa.", "Je suis à la maison."], ["Come in, please.", "Pasa, por favor.", "Entre, s'il te plaît."],
+    ["Make yourself at home.", "Estás en tu casa.", "Fais comme chez toi."], ["Close the door.", "Cierra la puerta.", "Ferme la porte."], ["Turn off the light.", "Apaga la luz.", "Éteins la lumière."],
+    ["I'm cleaning the house.", "Estoy limpiando la casa.", "Je fais le ménage."], ["The keys", "Las llaves", "Les clés"]] },
+  10: { en: "En anglais, on « est » affamé : « I'm hungry », pas « I have hunger ».", es: "Comme en français, on « a » faim : « Tengo hambre ».", items: [
+    ["I'm hungry.", "Tengo hambre.", "J'ai faim."], ["I'm thirsty.", "Tengo sed.", "J'ai soif."], ["A glass of water, please.", "Un vaso de agua, por favor.", "Un verre d'eau, s'il vous plaît."],
+    ["Breakfast", "El desayuno", "Le petit-déjeuner"], ["Lunch", "El almuerzo", "Le déjeuner"], ["Dinner", "La cena", "Le dîner"],
+    ["I don't eat red meat.", "No como carne roja.", "Je ne mange pas de viande rouge."], ["I prefer fish.", "Prefiero el pescado.", "Je préfère le poisson."],
+    ["It's delicious!", "¡Está delicioso!", "C'est délicieux !"], ["I'm full.", "Estoy llena.", "J'ai assez mangé."], ["Vegetables and fruit", "Verduras y fruta", "Des légumes et des fruits"],
+    ["Can I have some more?", "¿Puedo repetir?", "Je peux en reprendre ?"]] },
+  11: { en: "« Turn left / turn right » : left = gauche, right = droite.", es: "« Izquierda » = gauche, « derecha » = droite.", items: [
+    ["I take a taxi.", "Tomo un taxi.", "Je prends un taxi."], ["Where is the bus stop?", "¿Dónde está la parada del autobús?", "Où est l'arrêt de bus ?"],
+    ["How long does it take?", "¿Cuánto tiempo tarda?", "Ça prend combien de temps ?"], ["I'm going to work.", "Voy al trabajo.", "Je vais au travail."],
+    ["The airport", "El aeropuerto", "L'aéroport"], ["A plane ticket", "Un billete de avión", "Un billet d'avion"], ["Turn left.", "Gira a la izquierda.", "Tourne à gauche."],
+    ["Turn right.", "Gira a la derecha.", "Tourne à droite."], ["Go straight ahead.", "Sigue todo recto.", "Va tout droit."], ["Stop here, please.", "Pare aquí, por favor.", "Arrêtez-vous ici, s'il vous plaît."],
+    ["There's a lot of traffic.", "Hay mucho tráfico.", "Il y a beaucoup d'embouteillages."], ["I'm on my way.", "Voy de camino.", "Je suis en route."]] },
+  12: { en: "Au téléphone, on se présente avec « This is… » et pas « I am… ».", es: "En Espagne, on décroche souvent avec « ¿Diga? » ou « ¿Sí? ».", items: [
+    ["Hello, who's speaking?", "¿Diga? ¿Quién habla?", "Allô, qui est à l'appareil ?"], ["This is Mazal speaking.", "Soy Mazal.", "C'est Mazal à l'appareil."],
+    ["Can I speak to the manager?", "¿Puedo hablar con el responsable?", "Puis-je parler au responsable ?"], ["Hold on, please.", "Un momento, por favor.", "Ne quittez pas."],
+    ["I'll call you back.", "Te llamo luego.", "Je te rappelle."], ["The line is bad.", "Se oye mal.", "La ligne est mauvaise."], ["Can you hear me?", "¿Me oyes?", "Tu m'entends ?"],
+    ["Sorry, wrong number.", "Perdón, número equivocado.", "Désolée, mauvais numéro."], ["Leave a message.", "Deja un mensaje.", "Laisse un message."],
+    ["My phone number is…", "Mi número de teléfono es…", "Mon numéro de téléphone est…"], ["I'll send you a text.", "Te mando un mensaje.", "Je t'envoie un message."], ["Talk to you soon.", "Hablamos pronto.", "On se reparle bientôt."]] },
+  13: { en: "« Please find attached » = « veuillez trouver ci-joint ». Très utilisé au bureau.", es: "Dans un mail professionnel, on vouvoie avec « usted » : « su correo », « le adjunto ».", items: [
+    ["Dear Sir or Madam,", "Estimados señores:", "Madame, Monsieur,"], ["I hope you are well.", "Espero que esté bien.", "J'espère que vous allez bien."],
+    ["Please find attached the report.", "Le adjunto el informe.", "Veuillez trouver ci-joint le rapport."], ["Thank you for your email.", "Gracias por su correo.", "Merci pour votre mail."],
+    ["I look forward to hearing from you.", "Quedo a la espera de su respuesta.", "Dans l'attente de votre réponse."], ["Best regards,", "Saludos cordiales,", "Cordialement,"],
+    ["As discussed,", "Como hablamos,", "Comme convenu,"], ["Could you confirm?", "¿Podría confirmar?", "Pourriez-vous confirmer ?"],
+    ["I'm writing about the invoice.", "Le escribo sobre la factura.", "Je vous écris au sujet de la facture."], ["Sorry for the delay.", "Perdón por el retraso.", "Désolée pour le retard."],
+    ["Let me know if you have questions.", "Dígame si tiene preguntas.", "Dites-moi si vous avez des questions."], ["Have a good weekend.", "Buen fin de semana.", "Bon week-end."]] },
+  15: { en: "Pour la météo, on commence par « It's… » : it's hot, it's raining.", es: "Pour la météo, on utilise souvent « Hace… » : hace calor, hace sol.", items: [
+    ["What's the weather like?", "¿Qué tiempo hace?", "Quel temps fait-il ?"], ["It's hot.", "Hace calor.", "Il fait chaud."], ["It's raining.", "Está lloviendo.", "Il pleut."],
+    ["It's sunny.", "Hace sol.", "Il fait soleil."], ["It's cloudy.", "Está nublado.", "C'est nuageux."], ["It's windy.", "Hace viento.", "Il y a du vent."],
+    ["The rainy season", "La temporada de lluvias", "La saison des pluies"], ["The dry season", "La temporada seca", "La saison sèche"], ["Take an umbrella.", "Lleva un paraguas.", "Prends un parapluie."],
+    ["It's very humid.", "Hay mucha humedad.", "C'est très humide."], ["It's cold today.", "Hoy hace frío.", "Il fait froid aujourd'hui."], ["What a beautiful day!", "¡Qué día tan bonito!", "Quelle belle journée !"]] },
+  16: { en: "« I have a headache » : en anglais, on « a » le mal de tête.", es: "« Me duele… » = « j'ai mal à… » : me duele la cabeza.", items: [
+    ["I don't feel well.", "No me siento bien.", "Je ne me sens pas bien."], ["I have a headache.", "Me duele la cabeza.", "J'ai mal à la tête."], ["I have a stomachache.", "Me duele el estómago.", "J'ai mal au ventre."],
+    ["I'm tired.", "Estoy cansada.", "Je suis fatiguée."], ["I need a doctor.", "Necesito un médico.", "J'ai besoin d'un médecin."], ["Where is the pharmacy?", "¿Dónde está la farmacia?", "Où est la pharmacie ?"],
+    ["I have a fever.", "Tengo fiebre.", "J'ai de la fièvre."], ["Get well soon!", "¡Que te mejores!", "Bon rétablissement !"], ["Rest and drink water.", "Descansa y bebe agua.", "Repose-toi et bois de l'eau."],
+    ["An appointment", "Una cita", "Un rendez-vous"], ["I feel better.", "Me siento mejor.", "Je me sens mieux."], ["Be careful.", "Ten cuidado.", "Fais attention."]] },
+  17: { en: "« It suits you » = « ça te va bien ». Un joli compliment à retenir.", es: "« Te queda bien » = « ça te va bien ».", items: [
+    ["A dress", "Un vestido", "Une robe"], ["A shirt", "Una camisa", "Une chemise"], ["Trousers", "Unos pantalones", "Un pantalon"], ["Shoes", "Unos zapatos", "Des chaussures"],
+    ["What size are you?", "¿Qué talla usas?", "Quelle est ta taille ?"], ["Can I try it on?", "¿Me lo puedo probar?", "Je peux l'essayer ?"], ["It's too small.", "Es demasiado pequeño.", "C'est trop petit."],
+    ["It's too big.", "Es demasiado grande.", "C'est trop grand."], ["It suits you.", "Te queda bien.", "Ça te va bien."], ["I like this colour.", "Me gusta este color.", "J'aime cette couleur."],
+    ["A bag and a belt", "Un bolso y un cinturón", "Un sac et une ceinture"], ["I'm getting dressed.", "Me estoy vistiendo.", "Je m'habille."]] },
+  18: { en: "Après « I like / I love », on met souvent le verbe en -ing : I like reading.", es: "« Me gusta » + verbe à l'infinitif : me gusta leer.", items: [
+    ["What do you do in your free time?", "¿Qué haces en tu tiempo libre?", "Que fais-tu pendant ton temps libre ?"], ["I like reading.", "Me gusta leer.", "J'aime lire."],
+    ["I watch anime.", "Veo anime.", "Je regarde des animés."], ["I listen to music.", "Escucho música.", "J'écoute de la musique."], ["Let's go to the cinema.", "Vamos al cine.", "Allons au cinéma."],
+    ["I love cooking.", "Me encanta cocinar.", "J'adore cuisiner."], ["I'm writing a book.", "Estoy escribiendo un libro.", "J'écris un livre."], ["On weekends, I rest.", "Los fines de semana, descanso.", "Le week-end, je me repose."],
+    ["Do you want to come?", "¿Quieres venir?", "Tu veux venir ?"], ["That sounds fun!", "¡Suena divertido!", "Ça a l'air amusant !"], ["I'm busy.", "Estoy ocupada.", "Je suis occupée."], ["Maybe next time.", "Quizás la próxima vez.", "Peut-être la prochaine fois."]] },
+  19: { en: "« Keep going! » est parfait pour s'encourager pendant le sport.", es: "« ¡Sigue así! » = « continue comme ça ! ».", items: [
+    ["I go walking every morning.", "Camino cada mañana.", "Je marche chaque matin."], ["I want to lose weight.", "Quiero perder peso.", "Je veux perdre du poids."], ["I go to the gym.", "Voy al gimnasio.", "Je vais à la salle de sport."],
+    ["I ran five kilometres.", "Corrí cinco kilómetros.", "J'ai couru cinq kilomètres."], ["Let's exercise together.", "Hagamos ejercicio juntos.", "Faisons du sport ensemble."],
+    ["I'm tired but happy.", "Estoy cansada pero contenta.", "Je suis fatiguée mais contente."], ["Stretch your legs.", "Estira las piernas.", "Étire tes jambes."], ["Drink some water.", "Bebe un poco de agua.", "Bois un peu d'eau."],
+    ["Football and basketball", "El fútbol y el baloncesto", "Le football et le basket"], ["Who won the match?", "¿Quién ganó el partido?", "Qui a gagné le match ?"], ["Keep going!", "¡Sigue así!", "Continue comme ça !"], ["I feel strong.", "Me siento fuerte.", "Je me sens forte."]] },
+  20: { en: "« I miss you » = « tu me manques ». Attention, l'ordre est inversé par rapport au français.", es: "Les émotions passagères utilisent « estar » : estoy contenta, estoy triste.", items: [
+    ["I'm happy.", "Estoy contenta.", "Je suis contente."], ["I'm sad.", "Estoy triste.", "Je suis triste."], ["I'm stressed.", "Estoy estresada.", "Je suis stressée."],
+    ["I'm proud of you.", "Estoy orgullosa de ti.", "Je suis fière de toi."], ["I'm worried.", "Estoy preocupada.", "Je suis inquiète."], ["Don't worry.", "No te preocupes.", "Ne t'inquiète pas."],
+    ["I miss you.", "Te extraño.", "Tu me manques."], ["I'm excited!", "¡Estoy emocionada!", "J'ai hâte !"], ["That makes me angry.", "Eso me enfada.", "Ça m'énerve."],
+    ["I'm calm.", "Estoy tranquila.", "Je suis calme."], ["How do you feel?", "¿Cómo te sientes?", "Comment te sens-tu ?"], ["Everything will be fine.", "Todo va a salir bien.", "Tout ira bien."]] },
+  22: { en: "« Next to » = à côté de, « opposite » = en face de.", es: "« Al lado de » = à côté de, « enfrente de » = en face de.", items: [
+    ["Excuse me, where is the bank?", "Disculpe, ¿dónde está el banco?", "Excusez-moi, où est la banque ?"], ["Is it far?", "¿Está lejos?", "C'est loin ?"], ["It's near here.", "Está cerca de aquí.", "C'est près d'ici."],
+    ["It's next to the pharmacy.", "Está al lado de la farmacia.", "C'est à côté de la pharmacie."], ["Opposite the school", "Enfrente de la escuela", "En face de l'école"],
+    ["At the end of the street", "Al final de la calle", "Au bout de la rue"], ["Cross the road.", "Cruza la calle.", "Traverse la route."], ["I'm lost.", "Estoy perdida.", "Je suis perdue."],
+    ["Can you show me on the map?", "¿Me lo puede mostrar en el mapa?", "Vous pouvez me montrer sur la carte ?"], ["It's on the second floor.", "Está en el segundo piso.", "C'est au deuxième étage."],
+    ["Follow me.", "Sígame.", "Suivez-moi."], ["Thank you for your help.", "Gracias por su ayuda.", "Merci pour votre aide."]] },
+  23: { en: "« The bill, please » (anglais britannique) ou « the check, please » (américain).", es: "« La cuenta, por favor » = « l'addition, s'il vous plaît ».", items: [
+    ["A table for two, please.", "Una mesa para dos, por favor.", "Une table pour deux, s'il vous plaît."], ["Can I see the menu?", "¿Puedo ver la carta?", "Je peux voir la carte ?"],
+    ["I'd like the grilled fish.", "Quisiera el pescado a la plancha.", "Je voudrais le poisson grillé."], ["What do you recommend?", "¿Qué me recomienda?", "Que me conseillez-vous ?"],
+    ["Without meat, please.", "Sin carne, por favor.", "Sans viande, s'il vous plaît."], ["A bottle of water", "Una botella de agua", "Une bouteille d'eau"], ["The bill, please.", "La cuenta, por favor.", "L'addition, s'il vous plaît."],
+    ["It was very good.", "Estaba muy bueno.", "C'était très bon."], ["Is service included?", "¿El servicio está incluido?", "Le service est compris ?"], ["Enjoy your meal!", "¡Buen provecho!", "Bon appétit !"],
+    ["Can I pay separately?", "¿Puedo pagar por separado?", "Je peux payer séparément ?"], ["Can I have the dessert menu?", "¿Me trae la carta de postres?", "Je peux avoir la carte des desserts ?"]] },
+  24: { en: "« Balance » a deux sens : le solde d'un compte et, avec « sheet », le bilan.", es: "« Saldo » = le solde ; « balance » = le bilan comptable.", items: [
+    ["I'd like to open an account.", "Quisiera abrir una cuenta.", "Je voudrais ouvrir un compte."], ["I want to withdraw money.", "Quiero sacar dinero.", "Je veux retirer de l'argent."],
+    ["I want to deposit money.", "Quiero depositar dinero.", "Je veux déposer de l'argent."], ["A transfer", "Una transferencia", "Un virement"], ["My balance", "Mi saldo", "Mon solde"],
+    ["The interest rate", "La tasa de interés", "Le taux d'intérêt"], ["A loan", "Un préstamo", "Un prêt"], ["A savings account", "Una cuenta de ahorros", "Un compte d'épargne"],
+    ["My card is blocked.", "Mi tarjeta está bloqueada.", "Ma carte est bloquée."], ["Sign here, please.", "Firme aquí, por favor.", "Signez ici, s'il vous plaît."], ["Bank fees", "Las comisiones", "Les frais bancaires"],
+    ["An account statement", "Un extracto de cuenta", "Un relevé de compte"]] },
+  25: { en: "« I'm going to… » sert pour un projet déjà décidé : I'm going to buy a plot of land.", es: "« Voy a… » + infinitif sert pour un projet décidé : voy a comprar.", items: [
+    ["I'm going to buy a plot of land.", "Voy a comprar un terreno.", "Je vais acheter un terrain."], ["Next year, I will travel.", "El año que viene, viajaré.", "L'année prochaine, je voyagerai."],
+    ["My goal is to save more.", "Mi objetivo es ahorrar más.", "Mon objectif est d'épargner plus."], ["I want to become a chartered accountant.", "Quiero ser experta contable.", "Je veux devenir experte-comptable."],
+    ["What are your plans?", "¿Cuáles son tus planes?", "Quels sont tes projets ?"], ["I'm planning a trip.", "Estoy planeando un viaje.", "Je prépare un voyage."], ["Step by step", "Paso a paso", "Pas à pas"],
+    ["I hope so.", "Eso espero.", "Je l'espère."], ["It's my dream.", "Es mi sueño.", "C'est mon rêve."], ["In five years", "Dentro de cinco años", "Dans cinq ans"],
+    ["I'm going to start tomorrow.", "Voy a empezar mañana.", "Je vais commencer demain."], ["Never give up.", "Nunca te rindas.", "N'abandonne jamais."]] },
+  26: { en: "Pour raconter le passé, beaucoup de verbes prennent -ed : I finished, I studied.", es: "Pour raconter le passé simple, on dit : terminé, estudié, fui (je suis allée).", items: [
+    ["I woke up at half past five.", "Me desperté a las cinco y media.", "Je me suis réveillée à cinq heures et demie."], ["I took a shower.", "Me duché.", "J'ai pris une douche."],
+    ["I went to work.", "Fui al trabajo.", "Je suis allée au travail."], ["I had a meeting.", "Tuve una reunión.", "J'ai eu une réunion."], ["I had lunch with a colleague.", "Almorcé con un compañero.", "J'ai déjeuné avec un collègue."],
+    ["I finished at six.", "Terminé a las seis.", "J'ai fini à six heures."], ["Then I went home.", "Luego volví a casa.", "Ensuite je suis rentrée."],
+    ["I helped the children with their homework.", "Ayudé a los niños con los deberes.", "J'ai aidé les enfants à faire leurs devoirs."], ["I studied for an hour.", "Estudié una hora.", "J'ai étudié une heure."],
+    ["It was a long day.", "Fue un día largo.", "C'était une longue journée."], ["How was your day?", "¿Qué tal tu día?", "Comment s'est passée ta journée ?"], ["I went to bed early.", "Me acosté temprano.", "Je me suis couchée tôt."]] },
+  27: { en: "« In my opinion » est plus poli que « I think » pour donner un avis au travail.", es: "« Creo que… » = « je pense que… », très courant à l'oral.", items: [
+    ["I think that…", "Creo que…", "Je pense que…"], ["In my opinion", "En mi opinión", "À mon avis"], ["I agree with you.", "Estoy de acuerdo contigo.", "Je suis d'accord avec toi."],
+    ["I don't agree.", "No estoy de acuerdo.", "Je ne suis pas d'accord."], ["You're right.", "Tienes razón.", "Tu as raison."], ["It's a good idea.", "Es una buena idea.", "C'est une bonne idée."],
+    ["I'm not sure about that.", "No estoy segura de eso.", "Je n'en suis pas sûre."], ["What do you think?", "¿Qué opinas?", "Qu'en penses-tu ?"], ["It depends.", "Depende.", "Ça dépend."],
+    ["I prefer this one.", "Prefiero este.", "Je préfère celui-ci."], ["That's true.", "Es verdad.", "C'est vrai."], ["Exactly!", "¡Exacto!", "Exactement !"]] },
+  29: { en: "Pour tenir une conversation, des petits mots comme « Really? » ou « I see » montrent que tu écoutes.", es: "« ¿En serio? » et « Ya veo » montrent que tu suis la conversation.", items: [
+    ["How are you?", "¿Cómo estás?", "Comment ça va ?"], ["I'm fine, thanks. And you?", "Bien, gracias. ¿Y tú?", "Ça va bien, merci. Et toi ?"], ["What's new?", "¿Qué hay de nuevo?", "Quoi de neuf ?"],
+    ["Long time no see!", "¡Cuánto tiempo!", "Ça fait longtemps !"], ["How is your family?", "¿Cómo está tu familia?", "Comment va ta famille ?"], ["Really?", "¿En serio?", "Vraiment ?"],
+    ["That's great!", "¡Qué bien!", "C'est génial !"], ["I see.", "Ya veo.", "Je vois."], ["By the way…", "Por cierto…", "Au fait…"], ["I have to go.", "Me tengo que ir.", "Je dois y aller."],
+    ["It was nice talking to you.", "Me alegró hablar contigo.", "Ça m'a fait plaisir de parler avec toi."], ["See you later!", "¡Hasta luego!", "À plus tard !"]] }
+};
+(function () {
+  Object.keys(JOURS_SUITE).forEach(function (j) {
+    var d = JOURS_SUITE[j];
+    LANG.en.jours[j] = { astuce: d.en, items: d.items.map(function (x) { return [x[0], x[2]]; }) };
+    LANG.es.jours[j] = { astuce: d.es, items: d.items.map(function (x) { return [x[1], x[2]]; }) };
+  });
+})();
+
+var INTENTIONS = ["Le cœur tendre, la volonté de fer.", "Un petit pas chaque jour fait un grand chemin.", "Je dépense avec intention, j'épargne avec fierté.",
+  "Mon corps est ma maison : j'en prends soin.", "Aujourd'hui, j'apprends une chose nouvelle.", "Je suis fière de chaque effort, même petit.", "Calme, focus, constance."];
+var DEFIS = ["2 journées sans dépense + 1 soirée rien que pour moi", "Boire 8 verres d'eau 5 jours cette semaine", "Faire 3 leçons de langue cette semaine",
+  "Marcher 15 km dans la semaine", "Noter toutes mes dépenses, même les petites", "Écrire chaque soir une chose dont je suis fière", "Mettre de côté un petit montant en plus"];
+
+/* ---------- Outils communs V2 ---------- */
+function T(name) { return (S.data && S.data[name]) || []; }
+function param(k, def) { var p = T('PARAMS').filter(function (x) { return x.cle === k; })[0]; return p ? p.valeur : def; }
+function gen(action, payload, ok, fail) {
+  payload.auth = S.auth;
+  call(action, payload, function (r) { if (r && r.partial) { Object.keys(r.partial).forEach(function (k) { S.data[k] = r.partial[k]; }); } ok && ok(r); }, fail);
+}
+function setParam(k, v, ok) { gen('set', { table: 'PARAMS', key: { cle: k }, row: { valeur: v } }, ok); }
+function addDays(dstr, n) { var p = dstr.split('-'); var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function weekStart(dstr) { var p = dstr.split('-'); var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); var wd = (d.getDay() + 6) % 7; return addDays(dstr, -wd); }
+function streakDays(dates) {
+  var set = {}; dates.forEach(function (d) { set[d] = 1; });
+  var d = localDate(), n = 0;
+  if (!set[d]) d = addDays(d, -1);
+  while (set[d]) { n++; d = addDays(d, -1); }
+  return n;
+}
+function num(v) { return Number(String(v).replace(',', '.').replace(/[^\d.]/g, '')) || 0; }
+function speak(text, lang) {
+  try { var u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = 0.9; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) { toast('La voix n\'est pas disponible'); }
+}
+
+/* ---------- Accueil : piliers + rappels ---------- */
+function renderPiliers() {
+  var today = localDate(), ws = weekStart(today);
+  var nbS = T('SEANCES').filter(function (s) { return s.date >= ws && s.date <= today; }).length;
+  $('acc-corps').textContent = nbS + '/' + param('seances_semaine', '4');
+  var lg = param('langue', 'en');
+  var doneToday = T('LANGUES').some(function (l) { return l.langue === lg && l.date === today; });
+  $('acc-lang').textContent = doneToday ? '✓' : 'J' + (doneDays(lg).length + 1);
+  var hum = T('HUMEUR').some(function (h) { return h.date === today && h.humeur; });
+  $('acc-moi').textContent = hum ? '✓' : '—';
+  var faits = {}; T('HABITUDES').forEach(function (h) { if (h.date === today) faits[h.habitude] = h.id; });
+  var rap = T('RAPPELS').slice().sort(function (a, b) { return a.heure < b.heure ? -1 : 1; });
+  $('acc-rappels').innerHTML = (rap.length ? rap.map(function (r) {
+    var f = faits['rappel:' + r.id];
+    return '<div class="op"><span style="display:flex;align-items:center;gap:12px"><b style="width:50px;color:' + (f ? '#B9A9CC' : '#4B2F8F') + ';' + (f ? 'text-decoration:line-through' : '') + '">' + esc(r.heure) + '</b><span style="' + (f ? 'color:#6B5B80' : 'font-weight:600') + '">' + esc(r.libelle) + '</span></span><span>' +
+      '<button class="del" style="font-size:22px;color:' + (f ? '#23C4A0' : '#CDB9F2') + '" onclick="toggleRappel(\'' + r.id + '\')" aria-label="Fait">' + (f ? '●' : '○') + '</button>' +
+      '<button class="del" style="color:#6B47C9" onclick="openRappel(\'' + r.id + '\')" aria-label="Modifier">✎</button><button class="del" onclick="delRappel(\'' + r.id + '\')" aria-label="Supprimer">×</button></span></div>';
+  }).join('') : '<div class="muted">Ajoute tes rappels : réveil, sport, bloc d\'étude…</div>') +
+    '<div class="muted" style="margin-top:6px">Les alarmes qui sonnent restent dans ton app Rappels de l\'iPhone.</div>';
+  var day = Math.floor(Date.now() / 86400000);
+  $('acc-intention').textContent = INTENTIONS[day % INTENTIONS.length];
+}
+function openRappel(id) {
+  var r = id ? T('RAPPELS').filter(function (x) { return x.id === id; })[0] : { heure: '06:00', libelle: '' };
+  modal('<div class="h" style="font-size:22px">' + (id ? 'Modifier le rappel' : 'Nouveau rappel') + '</div><label for="rH">Heure</label><input id="rH" type="time" value="' + esc(r.heure) + '"><label for="rL">Quoi ?</label><input id="rL" placeholder="ex. Sport — 30 min de marche" value="' + esc(r.libelle) + '"><div class="err" id="err"></div><button class="btn plum full" style="margin-top:10px" onclick="saveRappel(\'' + (id || '') + '\')">Enregistrer</button>');
+}
+function saveRappel(id) {
+  if (!$('rL').value.trim()) { $('err').textContent = 'Écris ce que tu dois faire.'; return; }
+  var row = { heure: $('rH').value, libelle: $('rL').value.trim() };
+  gen(id ? 'set' : 'add', id ? { table: 'RAPPELS', key: { id: id }, row: row } : { table: 'RAPPELS', row: row }, function () { closeModal(); renderAccueil(); }, function (m) { $('err').textContent = m; });
+}
+function delRappel(id) { if (!confirm('Supprimer ce rappel ?')) return; gen('del', { table: 'RAPPELS', id: id }, function () { renderAccueil(); }); }
+function toggleRappel(id) {
+  var today = localDate(), h = T('HABITUDES').filter(function (x) { return x.date === today && x.habitude === 'rappel:' + id; })[0];
+  if (h) gen('del', { table: 'HABITUDES', id: h.id }, function () { renderAccueil(); });
+  else gen('add', { table: 'HABITUDES', row: { date: today, habitude: 'rappel:' + id } }, function () { renderAccueil(); toast('Bravo !'); });
+}
+
+/* ---------- CORPS ---------- */
+function renderCorps() {
+  var today = localDate(), ws = weekStart(today);
+  var poids = T('POIDS').slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  var obj = param('poids_objectif', '');
+  $('cPoids').textContent = poids.length ? poids[poids.length - 1].poids + ' kg' : '— kg';
+  $('cObj').textContent = obj ? obj + ' kg' : '— kg';
+  if (poids.length > 1) {
+    var last = poids.slice(-8), vals = last.map(function (p) { return num(p.poids); }).concat(obj ? [num(obj)] : []);
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), rg = (mx - mn) || 1;
+    var pts = last.map(function (p, i) { return (i * 120 / (last.length - 1)).toFixed(1) + ',' + (40 - (num(p.poids) - mn) / rg * 36).toFixed(1); }).join(' ');
+    var oy = obj ? (40 - (num(obj) - mn) / rg * 36).toFixed(1) : null;
+    $('cPoidsChart').innerHTML = '<svg viewBox="0 0 120 44" preserveAspectRatio="none" style="width:100%;height:46px" aria-hidden="true">' + (oy ? '<line x1="0" y1="' + oy + '" x2="120" y2="' + oy + '" stroke="#23C4A0" stroke-width="1.5" stroke-dasharray="4 4"/>' : '') + '<polyline points="' + pts + '" fill="none" stroke="#F6B93B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  } else $('cPoidsChart').innerHTML = '';
+  var objS = Number(param('seances_semaine', '4'));
+  var sem = T('SEANCES').filter(function (s) { return s.date >= ws && s.date <= addDays(ws, 6); });
+  $('cSeancesTxt').textContent = sem.length + ' / ' + objS;
+  var L = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  $('cWeek').innerHTML = L.map(function (l, i) {
+    var d = addDays(ws, i), done = sem.some(function (s) { return s.date === d; });
+    return '<div><div style="height:38px;border-radius:12px;' + (done ? 'background:#23C4A0;color:#fff;display:flex;align-items:center;justify-content:center' : d === today ? 'border:2px dashed #23C4A0' : 'background:#F0E8F7') + '">' + (done ? '✓' : '') + '</div>' + l + '</div>';
+  }).join('');
+  var kmW = sem.reduce(function (a, s) { return a + num(s.km); }, 0), objK = num(param('km_semaine', '15'));
+  var kmT = T('SEANCES').filter(function (s) { return s.date === today; }).reduce(function (a, s) { return a + num(s.km); }, 0);
+  var kmM = T('SEANCES').filter(function (s) { return s.date.slice(0, 7) === today.slice(0, 7); }).reduce(function (a, s) { return a + num(s.km); }, 0);
+  $('cKm').innerHTML = kmW.toFixed(1).replace('.', ',') + ' km <span style="font-size:14px;color:#D9CCF0">/ ' + objK + ' km cette semaine</span>';
+  $('cKmBar').style.width = Math.min(100, objK ? kmW / objK * 100 : 0) + '%';
+  $('cKmSub').textContent = "Aujourd'hui " + kmT.toFixed(1).replace('.', ',') + ' km · ce mois ' + kmM.toFixed(1).replace('.', ',') + ' km';
+  var al = T('ALIMENTS');
+  var fav = al.filter(function (a) { return a.liste === 'favorise'; }).map(function (a) { return esc(a.aliment); });
+  var lim = al.filter(function (a) { return a.liste === 'limite'; }).map(function (a) { return esc(a.aliment); });
+  $('cFav').innerHTML = (fav.length ? fav : ['Légumes', 'Eau', 'Poisson', 'Fruits']).join('<br>');
+  $('cLim').innerHTML = (lim.length ? lim : ['Viande rouge', 'Poulet']).join('<br>');
+  var e = T('EAU').filter(function (x) { return x.date === today; })[0], v = e ? Number(e.verres) : 0, objE = Number(param('eau_objectif', '8'));
+  $('cEauTxt').textContent = v + ' / ' + objE + ' verres';
+  var cells = ''; for (var i = 0; i < Math.max(objE, v); i++) cells += '<div style="height:26px;border-radius:8px;background:' + (i < v ? '#4A8BD6' : '#DCE8F6') + '"></div>';
+  $('cEau').style.gridTemplateColumns = 'repeat(' + Math.min(10, Math.max(objE, v)) + ',1fr)';
+  $('cEau').innerHTML = cells;
+  var list = T('SEANCES').slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 6);
+  $('cList').innerHTML = list.length ? list.map(function (s) {
+    return '<div class="op"><span><b>' + esc(s.type) + '</b><br><span class="muted">' + esc(s.date.slice(8, 10) + '/' + s.date.slice(5, 7)) + (s.minutes ? ' · ' + esc(s.minutes) + ' min' : '') + (num(s.km) ? ' · ' + esc(s.km) + ' km' : '') + '</span></span><span style="white-space:nowrap"><button class="del" style="color:#6B47C9" onclick="openSeance(\'' + s.id + '\')" aria-label="Modifier">✎</button><button class="del" onclick="delSeance(\'' + s.id + '\')" aria-label="Supprimer">×</button></span></div>';
+  }).join('') : '<div class="muted">Aucune séance notée pour l\'instant.</div>';
+  var reste = objS - sem.length;
+  guide('g-corps', 'Orion', sem.length === 0 ? 'Nouvelle semaine ! Objectif : ' + objS + ' séances. On commence par une petite marche ?'
+    : reste > 0 ? 'Bravo, ' + sem.length + ' séance' + (sem.length > 1 ? 's' : '') + ' cette semaine ! Encore ' + reste + ' pour ton objectif.' : 'Objectif de la semaine atteint, championne !');
+  renderCorpsPlus();
+}
+function openPoids(id) {
+  var x = id ? T('POIDS').filter(function (y) { return y.id === id; })[0] : { poids: '', date: localDate() };
+  modal('<div class="h" style="font-size:22px">' + (id ? 'Modifier la pesée' : 'Mon poids') + '</div><label for="pK">Poids (kg)</label><input id="pK" inputmode="decimal" placeholder="ex. 68,5" value="' + esc(String(x.poids).replace('.', ',')) + '"><label for="pD">Date</label><input id="pD" type="date" value="' + esc(x.date) + '"><div class="err" id="err"></div><button class="btn plum full" style="margin-top:10px" onclick="savePoids(\'' + (id || '') + '\')">Enregistrer</button>');
+}
+function openPoidsHist() {
+  var p = T('POIDS').slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  modal('<div class="h" style="font-size:22px">Mes pesées</div>' + (p.length ? p.map(function (x) {
+    return '<div class="op"><span><b>' + esc(String(x.poids).replace('.', ',')) + ' kg</b><br><span class="muted">' + esc(x.date.slice(8, 10) + '/' + x.date.slice(5, 7) + '/' + x.date.slice(0, 4)) + '</span></span><span style="white-space:nowrap"><button class="del" style="color:#6B47C9" onclick="openPoids(\'' + x.id + '\')" aria-label="Modifier">✎</button><button class="del" onclick="delPoids(\'' + x.id + '\')" aria-label="Supprimer">×</button></span></div>';
+  }).join('') : '<div class="muted">Aucune pesée pour l\'instant.</div>') + '<button class="btn ghost full" style="margin-top:12px" onclick="closeModal()">Fermer</button>');
+}
+function delPoids(id) { if (!confirm('Supprimer cette pesée ?')) return; gen('del', { table: 'POIDS', id: id }, function () { renderCorps(); openPoidsHist(); }); }
+function savePoids(id) {
+  var k = num($('pK').value); if (!(k > 20 && k < 300)) { $('err').textContent = 'Écris ton poids en kg.'; return; }
+  var fin = function () { closeModal(); renderCorps(); };
+  if (id) gen('set', { table: 'POIDS', key: { id: id }, row: { poids: String(k), date: $('pD').value } }, fin);
+  else gen('set', { table: 'POIDS', key: { date: $('pD').value }, row: { poids: String(k) } }, fin);
+}
+function openObjCorps() {
+  modal('<div class="h" style="font-size:22px">Mes objectifs</div>' +
+    '<label for="oP">Poids visé (kg)</label><input id="oP" inputmode="decimal" value="' + esc(param('poids_objectif', '')) + '">' +
+    '<label for="oS">Séances par semaine</label><input id="oS" inputmode="numeric" value="' + esc(param('seances_semaine', '4')) + '">' +
+    '<label for="oK">Kilomètres par semaine</label><input id="oK" inputmode="decimal" value="' + esc(param('km_semaine', '15')) + '">' +
+    '<label for="oT">Ma taille (m)</label><input id="oT" inputmode="decimal" placeholder="ex. 1,82" value="' + esc(String(param('taille', '')).replace('.', ',')) + '">' +
+    '<label for="oV">Taille de mon verre (ml)</label><input id="oV" inputmode="numeric" value="' + esc(param('verre_ml', '250')) + '">' +
+    '<label for="oE">Verres d\'eau par jour (laisse vide = conseil automatique)</label><input id="oE" inputmode="numeric" value="' + esc(param('eau_objectif', '')) + '">' +
+    '<button class="btn plum full" style="margin-top:14px" onclick="saveObjCorps()">Enregistrer</button>');
+}
+function saveObjCorps() {
+  var todo = [['poids_objectif', $('oP').value ? String(num($('oP').value)) : ''], ['seances_semaine', String(Math.max(1, Math.round(num($('oS').value) || 4)))],
+    ['km_semaine', String(num($('oK').value) || 15)], ['eau_objectif', $('oE').value.trim() ? String(Math.max(1, Math.min(20, Math.round(num($('oE').value))))) : ''], ['taille', $('oT').value.trim() ? String(num($('oT').value)) : ''], ['verre_ml', String(Math.round(num($('oV').value)) || 250)]];
+  closeModal();
+  (function next() { if (!todo.length) { renderCorps(); toast('Objectifs enregistrés'); return; } var x = todo.shift(); setParam(x[0], x[1], next); })();
+}
+function openSeance(id) {
+  var s = id ? T('SEANCES').filter(function (x) { return x.id === id; })[0] : { type: 'Marche', minutes: '', km: '', date: localDate() };
+  var types = ['Marche', 'Course', 'Renforcement', 'Étirements', 'Danse', 'Vélo', 'Natation', 'Autre'];
+  modal('<div class="h" style="font-size:22px">' + (id ? 'Modifier la séance' : 'Nouvelle séance') + '</div><label for="sT">Type</label><select id="sT">' + types.map(function (t) { return '<option' + (t === s.type ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' +
+    '<label for="sM">Durée (minutes)</label><input id="sM" inputmode="numeric" placeholder="ex. 30" value="' + esc(s.minutes) + '"><label for="sK">Distance (km, facultatif)</label><input id="sK" inputmode="decimal" placeholder="ex. 3,2" value="' + esc(num(s.km) ? String(s.km).replace('.', ',') : '') + '">' +
+    '<label for="sD">Date</label><input id="sD" type="date" value="' + esc(s.date) + '"><button class="btn plum full" style="margin-top:14px" onclick="saveSeance(\'' + (id || '') + '\')">Enregistrer</button>');
+}
+function saveSeance(id) {
+  var row = { type: $('sT').value, minutes: String(Math.round(num($('sM').value))), km: String(num($('sK').value)), date: $('sD').value };
+  gen(id ? 'set' : 'add', id ? { table: 'SEANCES', key: { id: id }, row: row } : { table: 'SEANCES', row: row }, function () { closeModal(); renderCorps(); toast(id ? 'Modifié' : 'Séance notée, bravo !'); });
+}
+function delSeance(id) { if (!confirm('Supprimer cette séance ?')) return; gen('del', { table: 'SEANCES', id: id }, function () { renderCorps(); }); }
+function eau(k) {
+  var today = localDate(), e = T('EAU').filter(function (x) { return x.date === today; })[0], v = Math.max(0, (e ? Number(e.verres) : 0) + k);
+  gen('set', { table: 'EAU', key: { date: today }, row: { verres: String(v) } }, function () { renderCorps(); });
+}
+function openAliments() {
+  var al = T('ALIMENTS');
+  var f = al.filter(function (a) { return a.liste === 'favorise'; }).map(function (a) { return a.aliment; });
+  var l = al.filter(function (a) { return a.liste === 'limite'; }).map(function (a) { return a.aliment; });
+  if (!al.length) { f = ['Légumes', 'Eau', 'Poisson', 'Fruits']; l = ['Viande rouge', 'Poulet']; }
+  modal('<div class="h" style="font-size:22px">Mes listes</div><div class="muted">Un aliment par ligne, séparés par des virgules.</div>' +
+    '<label for="aF">Je favorise</label><input id="aF" value="' + esc(f.join(', ')) + '"><label for="aL">Je limite</label><input id="aL" value="' + esc(l.join(', ')) + '">' +
+    '<button class="btn plum full" style="margin-top:14px" onclick="saveAliments()">Enregistrer</button>');
+}
+function saveAliments() {
+  var nf = $('aF').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+  var nl = $('aL').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+  var old = T('ALIMENTS').map(function (a) { return a.id; });
+  var todo = old.map(function (id) { return ['del', { table: 'ALIMENTS', id: id }]; })
+    .concat(nf.map(function (x) { return ['add', { table: 'ALIMENTS', row: { liste: 'favorise', aliment: x } }]; }))
+    .concat(nl.map(function (x) { return ['add', { table: 'ALIMENTS', row: { liste: 'limite', aliment: x } }]; }));
+  closeModal();
+  (function next() { if (!todo.length) { renderCorps(); toast('Listes enregistrées'); return; } var x = todo.shift(); gen(x[0], x[1], next); })();
+}
+
+/* ---------- LANGUES ---------- */
+var LZ = null;
+function curLang() { return param('langue', 'en'); }
+function doneDays(lg) { var o = {}; T('LANGUES').filter(function (l) { return l.langue === lg; }).forEach(function (l) { o[l.jour] = 1; }); return Object.keys(o).map(Number); }
+function dayItems(lg, j) {
+  var L = LANG[lg];
+  if (L.jours[j]) return L.jours[j].items;
+  var all = [], from = j === 30 ? 1 : j - 6, to = j - 1;
+  if (j % 7 === 0 || j === 30) { for (var k = from; k <= to; k++) if (L.jours[k]) all = all.concat(L.jours[k].items); return all.length ? shuffle(all).slice(0, 15) : null; }
+  return null;
+}
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function setLangue(lg) { setParam('langue', lg, function () { renderLangues(); }); }
+function renderLangues() {
+  var lg = curLang(), done = doneDays(lg);
+  $('lgEn').style.background = lg === 'en' ? '#F6B93B' : 'transparent'; $('lgEn').style.color = lg === 'en' ? '#3D2600' : '#D9CCF0';
+  $('lgEs').style.background = lg === 'es' ? '#F6B93B' : 'transparent'; $('lgEs').style.color = lg === 'es' ? '#3D2600' : '#D9CCF0';
+  var rows = T('LANGUES').filter(function (l) { return l.langue === lg; });
+  var oui = rows.reduce(function (a, r) { return a + Number(r.oui); }, 0);
+  var serie = streakDays(T('LANGUES').map(function (l) { return l.date; }));
+  $('lgOui').textContent = oui + ' OUI'; $('lgSerie').textContent = serie + ' j d\'affilée';
+  var next = 1; while (done.indexOf(next) >= 0) next++;
+  $('lgNiveau').textContent = LEVELS[0].toUpperCase();
+  $('lgBar').style.width = Math.round(done.length / 30 * 100) + '%';
+  $('lgSub').textContent = 'Jour ' + Math.min(next, 30) + ' sur 30 · ' + LANG[lg].nom;
+  guide('g-langues', 'Orion', next <= 30 && dayItems(lg, next) ? 'Jour ' + next + ' : « ' + THEMES1[next - 1] + ' ». Touche la bulle orange pour commencer !' : (next > 30 ? 'Niveau 1 terminé, bravo championne ! Le niveau 2 arrive dans une prochaine mise à jour.' : 'Continue ton parcours !'));
+  var offs = [0, 50, 90, 50, 0, -50, -90, -50];
+  $('lgPath').innerHTML = THEMES1.map(function (t, i) {
+    var j = i + 1, isDone = done.indexOf(j) >= 0, isCur = j === next, avail = !!dayItems(lg, j) && (isDone || isCur);
+    var size = isCur ? 72 : 56, bg = isDone ? '#F6B93B' : isCur ? '#FF7A6B' : '#E7DDF6', sh = isDone ? '#C98E1A' : isCur ? '#C24A3C' : '#CDBDE6', col = isDone ? '#3D2600' : isCur ? '#fff' : '#8A7AA0';
+    return '<div style="display:flex;justify-content:center;transform:translateX(' + offs[i % 8] + 'px)"><button onclick="' + (avail ? 'startLecon(' + j + ')' : 'lockedDay(' + j + ')') + '" style="border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-family:inherit">' +
+      '<span style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:' + bg + ';box-shadow:0 5px 0 ' + sh + ';display:flex;align-items:center;justify-content:center;font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:' + (isCur ? 22 : 17) + 'px;color:' + col + (isCur ? ';border:4px solid #fff' : '') + '">' + (isDone ? '✓' : 'J' + j) + '</span>' +
+      '<span style="font-size:11px;font-weight:800;color:' + (isDone || isCur ? '#24123D' : '#8A7AA0') + ';max-width:130px;text-align:center">' + esc(t) + '</span></button></div>';
+  }).join('');
+  $('lgLevels').innerHTML = LEVELS.slice(1).map(function (l) { return '<div class="card" style="background:#F0E8F7;color:#6B5B80;font-weight:700;font-size:14px">Bientôt · ' + esc(l) + '</div>'; }).join('');
+}
+function lockedDay(j) {
+  var lg = curLang();
+  if (!dayItems(lg, j)) toast('Ce thème arrive dans une prochaine mise à jour');
+  else toast('Termine d\'abord le jour précédent');
+}
+function startLecon(j) {
+  var lg = curLang(), items = dayItems(lg, j);
+  LZ = { lg: lg, j: j, items: items, step: 'lecon', q: [], qi: 0, oui: 0, faux: 0, sel: [] };
+  show('lecon'); renderLecon();
+}
+function renderLecon() {
+  var L = LANG[LZ.lg], j = LZ.j;
+  var info = L.jours[j];
+  var html = '<div class="row"><button class="btn ghost" style="height:40px" onclick="go(\'langues\')">← Parcours</button><div style="display:flex;gap:4px;font-size:11px;font-weight:800"><span style="background:#2A1745;color:#F6B93B;border-radius:10px;padding:6px 9px">1 J\'apprends</span><span style="background:#ECE4FF;color:#4B2F8F;border-radius:10px;padding:6px 9px">2 Je pratique</span></div></div>' +
+    '<div style="background:#2A1745;color:#fff;border-radius:24px;padding:16px;margin:12px 0"><div style="font-size:11px;font-weight:800;color:#F6B93B;letter-spacing:1px">JOUR ' + j + ' · ' + esc(L.nom.toUpperCase()) + '</div><div class="h" style="font-size:24px">' + esc(THEMES1[j - 1]) + '</div><div style="font-size:13px;color:#D9CCF0">' + LZ.items.length + ' phrases et mots à connaître · touche ▶ pour écouter</div></div>';
+  if (info && info.astuce) html += '<div class="guide" style="margin-bottom:10px">' + svgOrion(60) + '<div class="bubble"><b style="color:#0F8A6C">Orion</b>' + esc(info.astuce) + '</div></div>';
+  html += LZ.items.map(function (it, i) {
+    return '<div class="card" style="margin-bottom:8px;padding:10px 14px;display:flex;align-items:center;gap:10px"><button class="btn ghost" style="width:40px;height:40px;padding:0;flex-shrink:0" onclick="speak(LZ.items[' + i + '][0],\'' + L.voix + '\')" aria-label="Écouter">▶</button><div><div style="font-weight:800;font-size:15px">' + esc(it[0]) + '</div><div class="muted">' + esc(it[1]) + '</div></div></div>';
+  }).join('');
+  html += '<button class="btn plum full" style="height:52px;margin:8px 0 10px;font-size:16px" onclick="startExos()">Je pratique →</button>';
+  $('leconBox').innerHTML = html; window.scrollTo(0, 0);
+}
+function startExos() {
+  var it = shuffle(LZ.items), q = [];
+  it.slice(0, 4).forEach(function (x) { q.push({ t: 'fr', it: x }); });
+  it.slice(4, 7).forEach(function (x) { q.push({ t: 'tg', it: x }); });
+  var ord = LZ.items.filter(function (x) { var n = x[0].split(' ').length; return n >= 3 && n <= 8; });
+  if (ord.length) q.push({ t: 'ordre', it: ord[Math.floor(Math.random() * ord.length)] });
+  LZ.q = q; LZ.qi = 0; LZ.oui = 0; LZ.faux = 0; LZ.ratees = [];
+  renderExo();
+}
+function renderExo() {
+  if (LZ.qi >= LZ.q.length) { if (LZ.ratees.length) { LZ.q = LZ.q.concat(LZ.ratees); LZ.ratees = []; } else return finishLecon(); }
+  var Q = LZ.q[LZ.qi], L = LANG[LZ.lg];
+  var head = '<div class="row"><button class="btn ghost" style="height:40px" onclick="renderLecon()">← La leçon</button><div class="muted" style="font-weight:800">' + Math.min(LZ.qi + 1, LZ.q.length) + ' / ' + LZ.q.length + '</div></div>' +
+    '<div class="bar" style="height:10px;margin:12px 0"><i style="height:10px;width:' + Math.round(LZ.qi / LZ.q.length * 100) + '%;background:#23C4A0"></i></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;margin-bottom:12px"><div class="kpi" style="background:#23C4A0;color:#06352A;padding:10px"><div class="h" style="font-size:24px">' + LZ.oui + '</div><div style="font-size:11px;font-weight:800">OUI</div></div><div class="kpi" style="background:#FF7A6B;color:#4A0E06;padding:10px"><div class="h" style="font-size:24px">' + LZ.faux + '</div><div style="font-size:11px;font-weight:800">à revoir</div></div></div>';
+  var body = '';
+  if (Q.t === 'ordre') {
+    if (!Q.mots) { Q.mots = shuffle(Q.it[0].split(' ')); LZ.sel = []; }
+    body = '<div class="card"><div style="font-size:11px;font-weight:800;color:#6B5B80;letter-spacing:1px">REMETS DANS L\'ORDRE</div><div class="h" style="font-size:18px;margin:6px 0 10px">« ' + esc(Q.it[1]) + ' »</div>' +
+      '<div style="min-height:48px;border:2px dashed #E7DDF6;border-radius:14px;padding:8px;font-weight:800">' + LZ.sel.map(function (i) { return esc(Q.mots[i]); }).join(' ') + '</div>' +
+      '<div style="margin-top:10px">' + Q.mots.map(function (m, i) { return LZ.sel.indexOf(i) >= 0 ? '' : '<button class="btn ghost" style="height:40px;margin:0 6px 6px 0;padding:0 12px" onclick="pickMot(' + i + ')">' + esc(m) + '</button>'; }).join('') + '</div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn ghost" style="height:42px" onclick="LZ.sel=[];renderExo()">Recommencer</button><button class="btn plum" style="height:42px" onclick="checkOrdre()">Vérifier</button></div><div id="exoFb" style="margin-top:8px;font-weight:800"></div></div>';
+  } else {
+    var good = Q.t === 'fr' ? Q.it[1] : Q.it[0];
+    if (!Q.opts) {
+      var pool = shuffle(LANG[LZ.lg].jours[LZ.j] ? LZ.items : LZ.items).filter(function (x) { return x !== Q.it; }).slice(0, 2).map(function (x) { return Q.t === 'fr' ? x[1] : x[0]; });
+      Q.opts = shuffle([good].concat(pool));
+    }
+    var prompt = Q.t === 'fr' ? Q.it[0] : Q.it[1];
+    body = '<div class="card"><div style="font-size:11px;font-weight:800;color:#6B5B80;letter-spacing:1px">' + (Q.t === 'fr' ? 'QUE VEUT DIRE…' : 'COMMENT ON DIT…') + '</div><div class="h" style="font-size:20px;margin:6px 0 12px">' + esc(prompt) +
+      (Q.t === 'fr' ? ' <button class="del" style="color:#9E7FE0" onclick="speak(LZ.q[LZ.qi].it[0],\'' + L.voix + '\')" aria-label="Écouter">▶</button>' : '') + '</div>' +
+      Q.opts.map(function (o, i) { return '<button class="btn full" id="opt' + i + '" style="min-height:52px;height:auto;padding:10px 14px;margin-bottom:8px;text-align:left;background:#F7F1FB;color:#24123D;border:2px solid #E7DDF6" onclick="answer(' + i + ')">' + esc(o) + '</button>'; }).join('') +
+      '<div id="exoFb" style="font-weight:800"></div></div>';
+  }
+  $('leconBox').innerHTML = head + body; window.scrollTo(0, 0);
+}
+function answer(i) {
+  var Q = LZ.q[LZ.qi], good = Q.t === 'fr' ? Q.it[1] : Q.it[0], ok = Q.opts[i] === good;
+  for (var k = 0; k < Q.opts.length; k++) { var b = $('opt' + k); b.disabled = true; if (Q.opts[k] === good) { b.style.background = '#DDF8EF'; b.style.borderColor = '#23C4A0'; } }
+  if (!ok) { $('opt' + i).style.background = '#FFE6E2'; $('opt' + i).style.borderColor = '#FF7A6B'; }
+  afterAnswer(ok, good);
+}
+function pickMot(i) { LZ.sel.push(i); renderExo(); }
+function checkOrdre() {
+  var Q = LZ.q[LZ.qi], rep = LZ.sel.map(function (i) { return Q.mots[i]; }).join(' ');
+  if (LZ.sel.length < Q.mots.length) { $('exoFb').textContent = 'Place tous les mots.'; return; }
+  afterAnswer(rep === Q.it[0], Q.it[0]);
+}
+function afterAnswer(ok, good) {
+  var Q = LZ.q[LZ.qi];
+  if (ok) LZ.oui++; else { LZ.faux++; var c = { t: Q.t, it: Q.it }; LZ.ratees.push(c); }
+  $('exoFb').innerHTML = (ok ? '<span style="color:#0F6B53">OUI ! +1 au compteur.</span>' : '<span style="color:#A3281A">Pas tout à fait. La bonne réponse : ' + esc(good) + '</span>') +
+    '<button class="btn plum full" style="margin-top:10px;height:48px" onclick="LZ.qi++;LZ.sel=[];renderExo()">Continuer →</button>';
+  if (ok) speak(Q.it[0], LANG[LZ.lg].voix);
+}
+function finishLecon() {
+  var lg = LZ.lg, j = LZ.j;
+  gen('add', { table: 'LANGUES', row: { langue: lg, jour: String(j), oui: String(LZ.oui), faux: String(LZ.faux), date: localDate() } }, function () {
+    $('leconBox').innerHTML = '<div style="text-align:center;padding-top:30px">' + svgOrion(130) + '<div class="h" style="font-size:30px;margin-top:10px">Bravo !</div><div style="font-size:16px;margin-top:6px">Jour ' + j + ' terminé avec <b>' + LZ.oui + ' OUI</b>.</div>' +
+      '<div class="muted" style="margin-top:6px">Les phrases ratées ont été reposées jusqu\'à ce que tu les trouves.</div><button class="btn plum full" style="margin-top:24px;height:52px" onclick="go(\'langues\')">Retour au parcours</button></div>';
+  });
+}
+function renderLecture() {
+  var lg = curLang(), L = LANG[lg];
+  $('lecList').innerHTML = L.textes.map(function (tx, ti) {
+    var words = tx.texte.split(' ').map(function (w, wi) {
+      return '<span onclick="motTap(' + ti + ',' + wi + ')" style="cursor:pointer;border-radius:4px;padding:0 1px">' + esc(w) + '</span>';
+    }).join(' ');
+    return '<div class="card"><div class="row"><div class="h" style="font-size:19px">' + esc(tx.titre) + '</div><button class="btn ghost" style="height:36px;font-size:13px" onclick="speak(LANG[curLang()].textes[' + ti + '].texte,\'' + L.voix + '\')">▶ Écouter</button></div>' +
+      '<div style="font-family:Georgia,serif;font-size:17px;line-height:1.8;margin-top:8px">' + words + '</div></div>';
+  }).join('') + '<div class="muted" style="text-align:center;margin:6px 0">D\'autres textes arriveront avec les prochaines mises à jour.</div>';
+}
+function motTap(ti, wi) {
+  var lg = curLang(), tx = LANG[lg].textes[ti], raw = tx.texte.split(' ')[wi];
+  var key = raw.toLowerCase().replace(/[.,!?¿¡;:«»"]/g, '');
+  var tr = tx.mots[key] || '(pas encore dans le dictionnaire)';
+  MT = { key: key, tr: tr };
+  modal('<div class="h" style="font-size:26px;color:#4B2F8F">' + esc(key) + '</div><div style="font-size:18px;font-weight:700;margin-top:4px">' + esc(tr) + '</div>' +
+    '<div class="row" style="margin-top:16px"><button class="btn ghost" style="flex:1" onclick="speak(MT.key,LANG[curLang()].voix)">▶ Écouter</button>' +
+    '<button class="btn gold" style="flex:1" onclick="garderMot(MT.key,MT.tr)">+ Mes mots</button></div>');
+}
+var MT = null;
+function garderMot(m, t) { gen('add', { table: 'MOTS', row: { langue: curLang(), mot: m, traduction: t, date: localDate() } }, function () { closeModal(); toast('Ajouté à Mes mots'); }); }
+function openMesMots() {
+  var lg = curLang(), m = T('MOTS').filter(function (x) { return x.langue === lg; });
+  modal('<div class="h" style="font-size:22px">Mes mots · ' + esc(LANG[lg].nom) + '</div>' + (m.length ? m.map(function (x) {
+    return '<div class="op"><span><b>' + esc(x.mot) + '</b><br><span class="muted">' + esc(x.traduction) + '</span></span><button class="del" onclick="delMot(\'' + x.id + '\')" aria-label="Supprimer">×</button></div>';
+  }).join('') : '<div class="muted" style="margin-top:8px">Dans « Textes &amp; livres », touche un mot puis « + Mes mots » pour le garder ici.</div>') + '<button class="btn ghost full" style="margin-top:14px" onclick="closeModal()">Fermer</button>');
+}
+function delMot(id) { gen('del', { table: 'MOTS', id: id }, function () { openMesMots(); }); }
+
+/* ---------- MOI ---------- */
+var HUMEURS = ['Épuisée', 'Bof', 'Ça va', 'Bien', 'Au top'];
+function renderMoi() {
+  var today = localDate(), h = T('HUMEUR').filter(function (x) { return x.date === today; })[0];
+  $('moiHumeur').innerHTML = HUMEURS.map(function (m) {
+    var on = h && h.humeur === m;
+    return '<button class="btn" style="height:44px;padding:0;font-size:11px;border-radius:14px;background:' + (on ? '#F6B93B' : '#3E2563') + ';color:' + (on ? '#3D2600' : '#D9CCF0') + '" onclick="setHumeur(\'' + m + '\')">' + m + '</button>';
+  }).join('');
+  guide('g-moi', 'Amara', h && h.humeur ? (['Épuisée', 'Bof'].indexOf(h.humeur) >= 0 ? 'Merci de me le dire. Ce soir, fais quelque chose de doux pour toi : tu le mérites.' : 'Ça fait plaisir ! Note une chose dont tu es fière aujourd\'hui.') : 'Comment tu te sens aujourd\'hui ? Touche ton humeur.');
+  $('fierte').value = h && h.fierte ? h.fierte : '';
+  var fl = T('HUMEUR').filter(function (x) { return x.fierte; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 5);
+  $('fierteList').innerHTML = fl.map(function (x) { return '<div class="op"><span>' + esc(x.fierte) + '</span><span class="muted">' + esc(x.date.slice(8, 10) + '/' + x.date.slice(5, 7)) + '</span></div>'; }).join('');
+  var pr = T('PROJETS');
+  if (!pr.length) pr = [{ id: '', nom: 'Mon terrain', echeance: 'oct. 2027', progression: '' }, { id: '', nom: 'Expertise comptable', echeance: '', progression: '' }, { id: '', nom: 'Mon livre — Tome I', echeance: '', progression: '' }];
+  var cols = ['#F6B93B', '#9E7FE0', '#FF7A6B', '#23C4A0', '#4A8BD6'];
+  $('projList').innerHTML = pr.map(function (p, i) {
+    var v = Number(p.progression) || 0;
+    return '<div style="margin-bottom:12px;font-size:14px"><div class="row"><b>' + esc(p.nom) + '</b><span class="muted">' + esc(p.echeance || '') + ' · ' + v + ' %</span></div>' +
+      '<div class="bar" style="margin-top:5px"><i style="width:' + v + '%;background:' + cols[i % cols.length] + '"></i></div>' +
+      (p.id ? '<div style="margin-top:4px"><button class="del" style="font-size:13px;color:#6B47C9;font-weight:700" onclick="openProjet(\'' + p.id + '\')">Mettre à jour</button></div>' : '<div class="muted" style="margin-top:4px">Exemple : touche « + Projet » pour créer les tiens.</div>') + '</div>';
+  }).join('');
+  var mois = {}; S.data.operations.forEach(function (o) { if (o.type === 'epargne') mois[o.date.slice(0, 7)] = 1; });
+  var m = ym(new Date()), ms = 0; if (!mois[m]) { var p0 = m.split('-'); m = ym(new Date(Number(p0[0]), Number(p0[1]) - 2, 1)); }
+  while (mois[m]) { ms++; var p1 = m.split('-'); m = ym(new Date(Number(p1[0]), Number(p1[1]) - 2, 1)); }
+  var hab = [
+    ['Épargne', ms + ' m', '#F6B93B', '#3D2600'],
+    ['Sport', streakDays(T('SEANCES').map(function (s) { return s.date; })) + ' j', '#23C4A0', '#06352A'],
+    ['Étude', streakDays(T('HABITUDES').filter(function (x) { return x.habitude === 'etude'; }).map(function (x) { return x.date; })) + ' j', '#B9A4FF', '#24123D'],
+    ['Langues', streakDays(T('LANGUES').map(function (l) { return l.date; })) + ' j', '#FF7A6B', '#4A0E06']];
+  $('habGrid').innerHTML = hab.map(function (x) { return '<div style="background:' + x[2] + ';color:' + x[3] + ';border-radius:18px;padding:10px 4px"><div class="h" style="font-size:20px">' + x[1] + '</div><div style="font-size:11px;font-weight:800">' + x[0] + '</div></div>'; }).join('');
+  var wk = Math.floor((Date.now() / 86400000 + 3) / 7);
+  $('defiTxt').textContent = DEFIS[wk % DEFIS.length];
+}
+function setHumeur(m) { gen('set', { table: 'HUMEUR', key: { date: localDate() }, row: { humeur: m } }, function () { renderMoi(); }); }
+function saveFierte() { gen('set', { table: 'HUMEUR', key: { date: localDate() }, row: { fierte: $('fierte').value.trim() } }, function () { renderMoi(); toast('Enregistré. Sois fière de toi !'); }); }
+function cocheEtude() {
+  var today = localDate();
+  if (T('HABITUDES').some(function (x) { return x.date === today && x.habitude === 'etude'; })) { toast('Déjà noté aujourd\'hui, bravo !'); return; }
+  gen('add', { table: 'HABITUDES', row: { date: today, habitude: 'etude' } }, function () { renderMoi(); toast('Bloc d\'étude noté !'); });
+}
+function openProjet(id) {
+  var p = id ? T('PROJETS').filter(function (x) { return x.id === id; })[0] : { nom: '', echeance: '', progression: '0' };
+  modal('<div class="h" style="font-size:22px">' + (id ? 'Mon projet' : 'Nouveau projet') + '</div><label for="pjN">Nom</label><input id="pjN" value="' + esc(p.nom) + '" placeholder="ex. Mon terrain">' +
+    '<label for="pjE">Échéance (facultatif)</label><input id="pjE" value="' + esc(p.echeance) + '" placeholder="ex. oct. 2027">' +
+    '<label for="pjP">Avancement : <b id="pjV">' + (Number(p.progression) || 0) + ' %</b></label><input id="pjP" type="range" min="0" max="100" step="5" value="' + (Number(p.progression) || 0) + '" oninput="$(\'pjV\').textContent=this.value+\' %\'" style="height:30px;padding:0;border:none;background:none">' +
+    '<div class="err" id="err"></div><button class="btn plum full" style="margin-top:10px" onclick="saveProjet(\'' + (id || '') + '\')">Enregistrer</button>' +
+    (id ? '<button class="btn ghost full" style="margin-top:8px" onclick="delProjet(\'' + id + '\')">Supprimer</button>' : ''));
+}
+function saveProjet(id) {
+  var row = { nom: $('pjN').value.trim(), echeance: $('pjE').value.trim(), progression: $('pjP').value };
+  if (!row.nom) { $('err').textContent = 'Donne un nom à ton projet.'; return; }
+  var done = function () { closeModal(); renderMoi(); };
+  if (id) gen('del', { table: 'PROJETS', id: id }, function () { gen('add', { table: 'PROJETS', row: row }, done); });
+  else gen('add', { table: 'PROJETS', row: row }, done);
+}
+function delProjet(id) { if (!confirm('Supprimer ce projet ?')) return; gen('del', { table: 'PROJETS', id: id }, function () { closeModal(); renderMoi(); }); }
+
+
+/* ---------- Enveloppe « Pour moi » ---------- */
+function pmMonth() { return S.pmMonth || ym(new Date()); }
+function pmShift(k) { var p = pmMonth().split('-'); S.pmMonth = ym(new Date(Number(p[0]), Number(p[1]) - 1 + k, 1)); renderPourMoi(); }
+function nextMonth(m) { var p = m.split('-'); return ym(new Date(Number(p[0]), Number(p[1]), 1)); }
+function prevMonth(m) { var p = m.split('-'); return ym(new Date(Number(p[0]), Number(p[1]) - 2, 1)); }
+function renderPourMoi() {
+  var m = pmMonth(), lignes = T('ENVELOPPE'), base = Number(param('pourmoi_total', '')) || 0;
+  var rep = Number(param('report_' + m, '')) || 0, dispo = base + rep;
+  $('pmMois').textContent = monthName(m);
+  $('pmDispo').textContent = fcfa(dispo);
+  $('pmSub').textContent = base ? fcfa(base) + ' prévus' + (rep ? ' + ' + fcfa(rep) + ' report à nouveau de ' + monthName(prevMonth(m)) : '') : '';
+  if (!base && !lignes.length) { $('pmBody').innerHTML = '<div class="muted">Touche « Régler » : indique le montant de ton enveloppe (par exemple 200 000) et tes charges (abonnements, sport, taxi, sorties…).</div>'; return; }
+  var ops = opsOf(m).filter(function (o) { return o.type === 'sortie' && o.categorie === 'Pour moi'; });
+  var totC = 0, paye = 0;
+  var rows = lignes.map(function (l) {
+    var op = ops.filter(function (o) { return o.libelle === 'Charge : ' + l.nom; })[0], mt = Number(l.montant);
+    totC += mt; if (op) paye += Number(op.montant);
+    return '<div class="op"><span><b>' + esc(l.nom) + '</b><br><span class="muted">' + fcfa(mt) + (op && Number(op.montant) !== mt ? ' · payé ' + fcfa(op.montant) : '') + '</span></span>' +
+      '<button class="btn" style="height:34px;font-size:12px;padding:0 12px;background:' + (op ? '#DDF8EF' : '#F0E8F7') + ';color:' + (op ? '#0F6B53' : '#6B5B80') + '" onclick="pmToggle(\'' + l.id + '\')">' + (op ? 'Payé ✓' : 'Pas payé') + '</button></div>';
+  }).join('');
+  var reste = dispo - totC;
+  var touches = ops.filter(function (o) { return o.libelle.indexOf('Reste : ') === 0; });
+  var totT = touches.reduce(function (a, o) { return a + Number(o.montant); }, 0);
+  var nonTouche = reste - totT, clo = param('cloture_' + m, '');
+  var h = '<div style="font-size:13px;font-weight:800;margin-bottom:2px">1 · Mes charges</div>' + (rows || '<div class="muted">Aucune charge : touche « Régler » pour les ajouter.</div>') +
+    '<div class="muted" style="margin-top:6px">Total des charges : ' + fcfa(totC) + ' · déjà payé : ' + fcfa(paye) + '</div>' +
+    '<div style="font-size:13px;font-weight:800;margin:14px 0 6px">2 · Mon reste</div>' +
+    '<div style="background:#DDF8EF;color:#0F6B53;border-radius:16px;padding:12px 14px"><div class="row"><span style="font-weight:700">Reste de l\'enveloppe</span><b class="h" style="font-size:20px">' + fcfa(reste) + '</b></div>' +
+    '<div style="font-size:12px">' + fcfa(dispo) + ' − ' + fcfa(totC) + ' de charges</div>' +
+    (touches.length ? '<div style="background:#fff;border-radius:12px;padding:6px 10px;margin-top:8px;color:#24123D"><div class="muted" style="font-size:12px">J\'ai touché le reste pour :</div>' + touches.map(function (o) {
+      return '<div class="op" style="padding:5px 0"><span>' + esc(o.libelle.slice(8)) + '</span><span style="white-space:nowrap"><b>' + fcfa(o.montant) + '</b><button class="del" onclick="delOp(\'' + o.id + '\')" aria-label="Supprimer">×</button></span></div>';
+    }).join('') + '</div>' : '') +
+    (clo ? '' : '<button class="btn full" style="margin-top:8px;height:44px;background:#0F6B53;color:#fff" onclick="pmToucher()">+ J\'ai touché le reste : je dis pour quoi</button>') + '</div>';
+  if (clo) {
+    h += '<div style="background:#2A1745;color:#fff;border-radius:16px;padding:12px 14px;margin-top:8px"><div class="row"><span>' + (clo === 'bonus' ? 'Mis dans Bonus' : 'Report à nouveau → ' + monthName(nextMonth(m))) + '</span><b class="h" style="font-size:20px;color:#F6B93B">' + fcfa(Number(param('cloture_mt_' + m, '0'))) + '</b></div>' +
+      '<button class="del" style="color:#D9CCF0;font-size:12px;margin-top:6px" onclick="pmAnnuler()">Annuler ce choix</button></div>';
+  } else {
+    h += '<div style="background:#2A1745;color:#fff;border-radius:16px;padding:12px 14px;margin-top:8px"><div class="row"><span>Reste non touché</span><b class="h" style="font-size:20px;color:#F6B93B">' + fcfa(nonTouche) + '</b></div>' +
+      '<div style="font-size:12px;color:#D9CCF0">' + fcfa(reste) + ' de reste − ' + fcfa(totT) + ' touchés</div>' +
+      (nonTouche > 0 ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn" style="height:auto;min-height:44px;padding:8px;background:#F6B93B;color:#3D2600;font-size:13px" onclick="pmCloturer(\'report\',' + nonTouche + ')">Report à nouveau → ' + MOIS[Number(nextMonth(m).slice(5)) - 1] + '</button><button class="btn" style="height:auto;min-height:44px;padding:8px;background:#3E2563;color:#fff;font-size:13px" onclick="pmCloturer(\'bonus\',' + nonTouche + ')">Mettre dans Bonus</button></div><div style="font-size:11px;color:#BFAED8;margin-top:6px">À faire en fin de mois, quand tu sais que tu n\'y toucheras plus.</div>' : '') + '</div>';
+  }
+  $('pmBody').innerHTML = h;
+}
+function openPourMoi() {
+  var txt = T('ENVELOPPE').map(function (l) { return l.nom + ' = ' + l.montant; }).join('\n');
+  modal('<div class="h" style="font-size:22px">Mon enveloppe « Pour moi »</div><label for="pmTot">Montant chaque mois (FCFA)</label><input id="pmTot" inputmode="numeric" value="' + esc(param('pourmoi_total', '')) + '" placeholder="ex. 200000">' +
+    '<label for="pmLig">Mes charges : une par ligne, « nom = montant »</label><textarea id="pmLig" rows="7" style="width:100%;border:2px solid #E7DDF6;border-radius:14px;padding:10px 12px;background:#FBF8FE;font-family:inherit;font-size:16px;color:#24123D" placeholder="Abonnements = 30000&#10;Sport = 25000&#10;Taxi = 40000&#10;Sorties = 50000">' + esc(txt) + '</textarea>' +
+    '<div class="err" id="err"></div><button class="btn plum full" style="margin-top:10px" onclick="savePourMoi()">Enregistrer</button>');
+}
+function savePourMoi() {
+  var tot = String($('pmTot').value).replace(/[^\d]/g, '');
+  var lines = $('pmLig').value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean), parsed = [];
+  for (var i = 0; i < lines.length; i++) {
+    var parts = lines[i].split('='); var nom = parts[0].trim(), mt = String(parts[1] || '').replace(/[^\d]/g, '');
+    if (!nom || !mt) { $('err').textContent = 'Ligne ' + (i + 1) + ' : écris « nom = montant ».'; return; }
+    parsed.push({ nom: nom.slice(0, 60), montant: mt });
+  }
+  var todo = [['set', { table: 'PARAMS', key: { cle: 'pourmoi_total' }, row: { valeur: tot } }]];
+  var old = T('ENVELOPPE'), keep = {};
+  parsed.forEach(function (p) { var o = old.filter(function (x) { return x.nom === p.nom; })[0]; if (o && o.montant === p.montant) keep[o.id] = 1; else todo.push(['add', { table: 'ENVELOPPE', row: p }]); });
+  old.forEach(function (o) { if (!keep[o.id]) todo.push(['del', { table: 'ENVELOPPE', id: o.id }]); });
+  closeModal();
+  (function next() { if (!todo.length) { renderArgent(); toast('Enveloppe enregistrée'); return; } var x = todo.shift(); gen(x[0], x[1], next); })();
+}
+function pmToggle(id) {
+  var m = pmMonth(), l = T('ENVELOPPE').filter(function (x) { return x.id === id; })[0];
+  var op = opsOf(m).filter(function (o) { return o.type === 'sortie' && o.categorie === 'Pour moi' && o.libelle === 'Charge : ' + l.nom; })[0];
+  if (op) { if (!confirm('Remettre « ' + l.nom + ' » en pas payé ?')) return; call('deleteOperation', { auth: S.auth, opId: op.id }, function (d) { S.data = d; renderArgent(); }); return; }
+  var date = m === ym(new Date()) ? localDate() : m + '-28';
+  call('addOperation', { auth: S.auth, op: { type: 'sortie', montant: l.montant, categorie: 'Pour moi', libelle: 'Charge : ' + l.nom, date: date } }, function (d) { S.data = d; renderArgent(); toast(l.nom + ' : payé'); });
+}
+function pmToucher() {
+  modal('<div class="h" style="font-size:22px">J\'ai touché le reste</div><label for="ptQ">Pour quoi ?</label><input id="ptQ" placeholder="ex. coiffure"><label for="ptM">Combien (FCFA) ?</label><input id="ptM" inputmode="numeric"><div class="err" id="err"></div><button class="btn plum full" style="margin-top:10px" onclick="pmSaveToucher()">Enregistrer</button>');
+}
+function pmSaveToucher() {
+  var q = $('ptQ').value.trim(), mt = String($('ptM').value).replace(/[^\d]/g, ''), m = pmMonth();
+  if (!q) { $('err').textContent = 'Dis pour quoi.'; return; }
+  call('addOperation', { auth: S.auth, op: { type: 'sortie', montant: mt, categorie: 'Pour moi', libelle: 'Reste : ' + q, date: m === ym(new Date()) ? localDate() : m + '-28' } }, function (d) { S.data = d; closeModal(); renderArgent(); }, function (e) { $('err').textContent = e; });
+}
+function pmCloturer(choix, montant) {
+  var m = pmMonth();
+  if (!confirm(choix === 'bonus' ? 'Mettre ' + fcfa(montant) + ' dans Bonus ?' : 'Reporter ' + fcfa(montant) + ' sur ' + monthName(nextMonth(m)) + ' ?')) return;
+  var fin = function () { setParam('cloture_' + m, choix, function () { setParam('cloture_mt_' + m, String(montant), function () { renderArgent(); toast('C\'est fait !'); }); }); };
+  if (choix === 'report') { setParam('report_' + nextMonth(m), String(montant), fin); return; }
+  var doOp = function () { call('addOperation', { auth: S.auth, op: { type: 'epargne', montant: String(montant), categorie: 'Épargne', compte: 'Bonus', libelle: 'Reste Pour moi ' + monthName(m), date: m === ym(new Date()) ? localDate() : m + '-28' } }, function (d) { S.data = d; fin(); }); };
+  if (S.data.comptes.some(function (c) { return c.nom === 'Bonus'; })) doOp();
+  else call('addCompte', { auth: S.auth, nom: 'Bonus', objectif: '' }, function (d) { S.data = d; doOp(); });
+}
+function pmAnnuler() {
+  var m = pmMonth(), clo = param('cloture_' + m, '');
+  if (!confirm('Annuler ce choix ?')) return;
+  var fin = function () { setParam('cloture_' + m, '', function () { setParam('cloture_mt_' + m, '', function () { renderArgent(); }); }); };
+  if (clo === 'report') { setParam('report_' + nextMonth(m), '', fin); return; }
+  var op = opsOf(null).filter(function (o) { return o.type === 'epargne' && o.libelle === 'Reste Pour moi ' + monthName(m); })[0];
+  if (op) call('deleteOperation', { auth: S.auth, opId: op.id }, function (d) { S.data = d; fin(); }); else fin();
+}
+
+
+/* ---------- Corps : calculs ---------- */
+var MET = { 'Marche': 3.5, 'Course': 8, 'Renforcement': 5, 'Étirements': 2.5, 'Danse': 5, 'Vélo': 6, 'Natation': 7, 'Autre': 4 };
+function poidsActuel() { var p = T('POIDS').slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }); return p.length ? num(p[p.length - 1].poids) : 0; }
+function kcalSeance(s) { var w = poidsActuel() || 65; return Math.round((MET[s.type] || 4) * w * (num(s.minutes) / 60)); }
+function pasKm() { var t = num(param('taille', '')) || 1.65; if (t > 3) t = t / 100; return Math.round(1000 / (t * 0.415)); }
+function eauConseil() {
+  var w = poidsActuel(), verre = num(param('verre_ml', '250')) || 250;
+  var ml = w ? Math.round(w * 33 / 50) * 50 : 2000;
+  return { ml: ml, verres: Math.max(4, Math.round(ml / verre)), verre: verre, base: w ? 'ton poids (' + String(w).replace('.', ',') + ' kg × 33 ml)' : 'la moyenne (note ton poids pour un conseil précis)' };
+}
+function renderCorpsPlus() {
+  var today = localDate(), ws = weekStart(today);
+  var sem = T('SEANCES').filter(function (s) { return s.date >= ws && s.date <= addDays(ws, 6); });
+  var kcal = sem.reduce(function (a, s) { return a + kcalSeance(s); }, 0);
+  var kmW = sem.reduce(function (a, s) { return a + num(s.km); }, 0);
+  $('cKcal').textContent = fcfa(kcal) + ' kcal';
+  $('cPas').textContent = fcfa(Math.round(kmW * pasKm()));
+  var e = T('EAU').filter(function (x) { return x.date === today; })[0], v = e ? Number(e.verres) : 0;
+  var cs = eauConseil(), goal = Number(param('eau_objectif', '')) || cs.verres;
+  var now = new Date(), h = now.getHours() + now.getMinutes() / 60, frac = Math.max(0, Math.min(1, (h - 7) / 14));
+  var attendu = Math.round(goal * frac), retard = attendu - v;
+  var prochain = '';
+  if (v >= goal) prochain = 'Objectif d\'eau atteint aujourd\'hui, bravo !';
+  else if (h < 7) prochain = 'Premier verre conseillé au réveil.';
+  else if (retard > 0) prochain = 'Tu as ' + retard + ' verre' + (retard > 1 ? 's' : '') + ' de retard : bois un verre maintenant.';
+  else { var nh = 7 + (v + 1) / goal * 14, hh = Math.floor(nh), mm = Math.round((nh - hh) * 60 / 15) * 15; if (mm === 60) { hh++; mm = 0; } prochain = 'Prochain verre conseillé vers ' + hh + ' h ' + (mm ? ('0' + mm).slice(-2) : '') + '.'; }
+  $('cEauConseil').innerHTML = '<b>Conseillé pour toi : ' + (cs.ml / 1000).toFixed(1).replace('.', ',') + ' L par jour</b> (≈ ' + cs.verres + ' verres de ' + cs.verre + ' ml), selon ' + cs.base + '.<br>' + prochain +
+    '<br><span style="font-size:12px">Pour une alarme qui sonne, demande-moi dans le chat de créer tes rappels d\'eau dans l\'app Rappels.</span>';
+  if (!param('eau_objectif', '')) { $('cEauTxt').textContent = v + ' / ' + goal + ' verres'; var cells = ''; for (var i = 0; i < Math.max(goal, v); i++) cells += '<div style="height:26px;border-radius:8px;background:' + (i < v ? '#4A8BD6' : '#DCE8F6') + '"></div>'; $('cEau').style.gridTemplateColumns = 'repeat(' + Math.min(10, Math.max(goal, v)) + ',1fr)'; $('cEau').innerHTML = cells; }
+  var lim = T('ALIMENTS').filter(function (a) { return a.liste === 'limite'; }).map(function (a) { return a.aliment.toLowerCase(); });
+  if (!T('ALIMENTS').length) lim = ['viande rouge', 'poulet'];
+  var rep = T('REPAS').filter(function (r) { return r.date === today; }).sort(function (a, b) { return a.heure < b.heure ? -1 : 1; });
+  var alertes = 0;
+  $('cRepas').innerHTML = rep.length ? rep.map(function (r) {
+    var txt = r.aliments.toLowerCase(), hits = lim.filter(function (l) { return l && txt.indexOf(l.split(' ')[0]) >= 0; });
+    if (hits.length) alertes++;
+    var rc = { 'Bien': '#0F6B53', 'Bof': '#7A4B00', 'Lourde': '#A3281A' }[r.ressenti] || '#6B5B80';
+    return '<div class="op"><span><b>' + esc(r.heure) + ' · ' + esc(r.repas) + '</b><br><span style="font-size:13px">' + esc(r.aliments) + '</span>' +
+      (r.ressenti ? '<br><span style="font-size:12px;font-weight:700;color:' + rc + '">Après : ' + esc(r.ressenti.toLowerCase()) + '</span>' : '') +
+      (hits.length ? '<br><span class="chip" style="background:#FFE6E2;color:#A3281A;margin:4px 0 0">À limiter : ' + esc(hits.join(', ')) + '</span>' : '') + '</span>' +
+      '<span style="white-space:nowrap"><button class="del" style="color:#6B47C9" onclick="openRepas(\'' + r.id + '\')" aria-label="Modifier">✎</button><button class="del" onclick="delRepas(\'' + r.id + '\')" aria-label="Supprimer">×</button></span></div>';
+  }).join('') : '<div class="muted">Note ce que tu manges et à quelle heure : MAIA te signale ce qui est dans ta liste « Je limite ».</div>';
+  var semR = T('REPAS').filter(function (r) { return r.date >= ws; });
+  var lourd = semR.filter(function (r) { return r.ressenti === 'Lourde'; }).length;
+  if (semR.length) $('cRepas').innerHTML += '<div class="muted" style="margin-top:6px">Cette semaine : ' + semR.length + ' repas notés' + (lourd ? ' · ' + lourd + ' où tu t\'es sentie lourde' : '') + '.</div>';
+  var list = T('SEANCES').slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 6);
+  if (list.length) $('cList').innerHTML = list.map(function (s) {
+    return '<div class="op"><span><b>' + esc(s.type) + '</b><br><span class="muted">' + esc(s.date.slice(8, 10) + '/' + s.date.slice(5, 7)) + (s.minutes ? ' · ' + esc(s.minutes) + ' min' : '') + (num(s.km) ? ' · ' + esc(s.km) + ' km · ≈ ' + fcfa(Math.round(num(s.km) * pasKm())) + ' pas' : '') + ' · ≈ ' + kcalSeance(s) + ' kcal</span></span><span style="white-space:nowrap"><button class="del" style="color:#6B47C9" onclick="openSeance(\'' + s.id + '\')" aria-label="Modifier">✎</button><button class="del" onclick="delSeance(\'' + s.id + '\')" aria-label="Supprimer">×</button></span></div>';
+  }).join('');
+}
+function openRepas(id) {
+  var h = new Date(), hh = ('0' + h.getHours()).slice(-2) + ':' + ('0' + h.getMinutes()).slice(-2);
+  var type = h.getHours() < 11 ? 'Petit-déjeuner' : h.getHours() < 16 ? 'Déjeuner' : h.getHours() < 18 ? 'Collation' : 'Dîner';
+  var r = id ? T('REPAS').filter(function (x) { return x.id === id; })[0] : { heure: hh, repas: type, aliments: '', ressenti: '', date: localDate() };
+  modal('<div class="h" style="font-size:22px">' + (id ? 'Modifier le repas' : 'J\'ai mangé') + '</div><label for="rpH">À quelle heure ?</label><input id="rpH" type="time" value="' + esc(r.heure) + '">' +
+    '<label for="rpT">Repas</label><select id="rpT">' + ['Petit-déjeuner', 'Déjeuner', 'Collation', 'Dîner'].map(function (t) { return '<option' + (t === r.repas ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' +
+    '<label for="rpA">Qu\'est-ce que j\'ai mangé ?</label><input id="rpA" placeholder="ex. poisson braisé, légumes, eau" value="' + esc(r.aliments) + '">' +
+    '<label for="rpR">Après, je me suis sentie…</label><select id="rpR">' + [['', '(je ne sais pas encore)'], ['Bien', 'Bien'], ['Bof', 'Bof'], ['Lourde', 'Lourde']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === r.ressenti ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+    '<div class="err" id="err"></div><button class="btn plum full" style="margin-top:10px" onclick="saveRepas(\'' + (id || '') + '\')">Enregistrer</button>');
+}
+function saveRepas(id) {
+  if (!$('rpA').value.trim()) { $('err').textContent = 'Écris ce que tu as mangé.'; return; }
+  var old = id ? T('REPAS').filter(function (x) { return x.id === id; })[0] : null;
+  var row = { date: old ? old.date : localDate(), heure: $('rpH').value, repas: $('rpT').value, aliments: $('rpA').value.trim(), ressenti: $('rpR').value };
+  gen(id ? 'set' : 'add', id ? { table: 'REPAS', key: { id: id }, row: row } : { table: 'REPAS', row: row }, function () { closeModal(); renderCorps(); toast(id ? 'Modifié' : 'Repas noté'); });
+}
+function delRepas(id) { if (!confirm('Supprimer ce repas ?')) return; gen('del', { table: 'REPAS', id: id }, function () { renderCorps(); }); }
+
+/* ---------- Modale ---------- */
+function modal(html) { $('sheet').innerHTML = html; $('modal').classList.add('on'); }
+function closeModal() { $('modal').classList.remove('on'); }
+
+$('duo').innerHTML = svgAmara(120) + svgOrion(120);
+</script>
+</body>
+</html>
